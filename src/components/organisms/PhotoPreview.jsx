@@ -99,7 +99,7 @@ export default function PhotoPreview({
             />
             {canCustomize && (
               <>
-                <FramePicker compact frame={frame} setFrame={setFrame} />
+                <FramePicker compact frame={frame} setFrame={setFrame} layout={layout} />
                 <LayoutPicker compact layout={layout} setLayout={setLayout} />
                 <TextField
                   type="text"

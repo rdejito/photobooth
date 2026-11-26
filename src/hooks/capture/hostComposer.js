@@ -21,8 +21,9 @@ export async function completeCapture(session, shots) {
     setCallStatus, setCountdown, setShotNumber, broadcastCountdown,
     abortCapture, setPhotoPending, setPhotoDataUrl, setCanCustomizePreview,
     setShowPreview, sourceParticipantsRef, sourceBurstParticipantsRef,
-    captureIdRef, photoRevisionRef, photoSavedRef,
+    captureIdRef, photoRevisionRef, photoSavedRef, captureGenerationRef,
   } = session;
+  const generation = captureGenerationRef?.current ?? null;
 
   sequence.clearTimers();
   setCountdown(null);
@@ -35,6 +36,12 @@ export async function completeCapture(session, shots) {
       layout,
       frameOptions: { eventName: eventNameRef.current },
     });
+    // A cancel/leave/unmount while fonts were loading invalidates this compose:
+    // don't reopen the preview or publish to a session that is already gone.
+    if (generation !== null && captureGenerationRef.current !== generation) {
+      releaseSnapshotCanvases(shots);
+      return;
+    }
     if (result.error) {
       if (result.error === "missing-canvas") {
         sequence.inProgress = false;
@@ -64,6 +71,7 @@ export async function completeCapture(session, shots) {
       eventName: eventNameRef.current,
     });
   } catch (error) {
+    if (generation !== null && captureGenerationRef.current !== generation) return;
     console.error("Failed to capture photo:", error);
     setPhotoPending(false);
     sequence.inProgress = false;

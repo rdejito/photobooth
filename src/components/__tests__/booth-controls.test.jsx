@@ -118,7 +118,7 @@ describe("MUI booth controls", () => {
   it("preserves photo preview download names and the take-another action", () => {
     const hidePreview = vi.fn();
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
-      expect(this.download).toBe("little-moments-123456789.png");
+      expect(this.download).toBe("little-moments-123456789.jpg");
     });
     const nowSpy = vi.spyOn(Date, "now").mockReturnValue(123456789);
 

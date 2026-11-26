@@ -83,6 +83,10 @@ describe("createPeer", () => {
   });
 
   it("asks the broker for an id when joining a room", () => {
+    // Vite loads `.env` in test mode too; a developer's TURN settings must not
+    // decide whether the default-free path is covered.
+    vi.stubEnv("VITE_TURN_URLS", "");
+
     createPeer();
 
     expect(peerConstructor).toHaveBeenCalledWith({});

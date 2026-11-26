@@ -24,6 +24,9 @@ export class PhotoCaptureSequence {
     this.handlers = handlers;
     this.timers = new Set();
     this.inProgress = false;
+    // Snapshots stay owned by the sequence until the host adopts them for
+    // recompose, so a cancel/abort can always release their canvases.
+    this.shots = [];
   }
 
   /**
@@ -49,6 +52,19 @@ export class PhotoCaptureSequence {
   clearTimers() {
     this.timers.forEach(clearTimeout);
     this.timers.clear();
+  }
+
+  /** Frees snapshots that the host has not adopted for recomposition. */
+  releaseShots() {
+    releaseSnapshotCanvases(this.shots);
+    this.shots = [];
+  }
+
+  /** Unwinds a burst without a failure status, releasing its snapshots. */
+  cancel() {
+    this.clearTimers();
+    this.inProgress = false;
+    this.releaseShots();
   }
 
   /**
@@ -129,13 +145,13 @@ export class PhotoCaptureSequence {
     if (this.inProgress) return;
     this.inProgress = true;
     this.clearTimers();
-    this.runShot(0, []);
+    this.releaseShots();
+    this.runShot(0, this.shots);
   }
 
   /** Aborts a burst: unwinds timers, flags the failure, resets state. */
   abort(message) {
-    this.clearTimers();
-    this.inProgress = false;
+    this.cancel();
     this.handlers.onAbort(message);
   }
 }

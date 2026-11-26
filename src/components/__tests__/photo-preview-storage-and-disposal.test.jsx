@@ -96,7 +96,7 @@ describe("PhotoPreview dismissal and actions", () => {
     fireEvent.click(screen.getByRole("button", { name: /download photo/i }));
 
     expect(downloaded.href).toBe(previewProps.imageData);
-    expect(downloaded.download).toMatch(/^little-moments-\d+\.png$/);
+    expect(downloaded.download).toMatch(/^little-moments-\d+\.jpg$/);
   });
 });
 

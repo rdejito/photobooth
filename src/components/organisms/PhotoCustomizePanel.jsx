@@ -16,7 +16,7 @@ import { photoCustomizeStyles } from "../../theme/styles/boothTemplate.js";
 export default function PhotoCustomizePanel({ frame, setFrame, layout, setLayout }) {
   return (
     <Box sx={photoCustomizeStyles}>
-      <FramePicker frame={frame} setFrame={setFrame} />
+      <FramePicker frame={frame} setFrame={setFrame} layout={layout} />
       <LayoutPicker layout={layout} setLayout={setLayout} />
     </Box>
   );

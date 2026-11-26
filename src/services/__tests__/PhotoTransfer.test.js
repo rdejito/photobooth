@@ -194,6 +194,31 @@ describe("PhotoTransfer wire validation", () => {
     expect(delivered).not.toContain("photo-4");
   });
 
+  it("drops a transfer once its chunks exceed the sender-side size cap", () => {
+    const { transfer, onPhoto } = createTransfer();
+    // 350 chunks are allowed by the count check, but 350 × 12000 characters is
+    // larger than the 4 MB the sender enforces.
+    transfer.receive(connection, {
+      type: "photo-start",
+      id: "oversized",
+      frame: "classic",
+      layout: "single-horizontal",
+      total: 350,
+    });
+    const chunk = "x".repeat(12000);
+    for (let index = 0; index < 350; index += 1) {
+      transfer.receive(connection, {
+        type: "photo-chunk",
+        id: "oversized",
+        index,
+        data: chunk,
+      });
+    }
+
+    expect(onPhoto).not.toHaveBeenCalled();
+    expect(transfer.transfers.size).toBe(0);
+  });
+
   it("purges only the removed peer's in-flight transfers", () => {
     const { transfer, onPhoto } = createTransfer();
     const guestA = { peer: "guest-a" };

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleGuestJoin } from "../PeerRoomLifecycle.js";
+import { handleGuestJoin, handlePeerDisconnected } from "../PeerRoomLifecycle.js";
 import { createConnection, createHostSession } from "./lifecycleTestHelpers.js";
 
 describe("handleGuestJoin", () => {
@@ -76,6 +76,8 @@ describe("handleGuestJoin", () => {
     expect(session.connections.has("guest-1")).toBe(false);
     expect(session.members).toEqual(["host", "a", "b", "c"]);
     expect(session.publishParticipants).not.toHaveBeenCalled();
+    // The rejection is sent only to the guest; the host's banner stays as-is.
+    expect(session.onStatus).not.toHaveBeenCalled();
   });
 
   it("lets a returning guest back in even when the room looks full", () => {
@@ -160,6 +162,21 @@ describe("handleGuestJoin", () => {
     expect(session.members).toEqual(["host", "a", "b", "reload-guest"]);
     expect(connection.send).not.toHaveBeenCalledWith({ type: "room-full" });
     expect(oldConnection.close).toHaveBeenCalled();
+  });
+
+  it("closes a live call when a peer drops during the disconnect grace", () => {
+    const session = createHostSession(["host", "guest-1"]);
+    const call = { close: vi.fn() };
+    session.calls.set("guest-1", call);
+
+    handlePeerDisconnected(session, "guest-1");
+
+    // The call must be torn down, not just forgotten: a reconnect would attach
+    // a second call and leave the first one (and its bandwidth) running.
+    expect(call.close).toHaveBeenCalledOnce();
+    expect(session.calls.has("guest-1")).toBe(false);
+    expect(session.disconnectedPeers.has("guest-1")).toBe(true);
+    expect(session.publishParticipants).toHaveBeenCalled();
   });
 
   it("treats a repeat connection from the same peer as a refresh, not a new seat", () => {

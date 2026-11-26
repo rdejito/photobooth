@@ -17,19 +17,27 @@ import {
 /**
  * FrameOption — a single frame tile: the live thumbnail (rendered with real
  * empty photo slots) inside a PickerOptionButton.
+ *
+ * @param {object} props
+ * @param {string} props.frameKey - Frame id to render.
+ * @param {string} props.label - Accessible and visible tile label.
+ * @param {boolean} props.selected - Whether this frame is the current choice.
+ * @param {(key: string) => void} props.onSelect - Selects the frame.
+ * @param {boolean} props.compact - Smaller tile for the preview dialog.
+ * @param {string} props.layout - Layout id the thumbnail should depict.
  */
-function FrameOption({ frameKey, label, selected, onSelect, compact }) {
+function FrameOption({ frameKey, label, selected, onSelect, compact, layout }) {
   const [thumbnail, setThumbnail] = useState("");
 
   useEffect(() => {
     let active = true;
-    getFrameThumbnail(frameKey).then((dataUrl) => {
+    getFrameThumbnail(frameKey, layout).then((dataUrl) => {
       if (active) setThumbnail(dataUrl);
     });
     return () => {
       active = false;
     };
-  }, [frameKey]);
+  }, [frameKey, layout]);
 
   return (
     <PickerOptionButton
@@ -55,8 +63,14 @@ function FrameOption({ frameKey, label, selected, onSelect, compact }) {
  * @param {string} props.frame - Currently selected frame key.
  * @param {(key: string) => void} props.setFrame - Selects a frame.
  * @param {boolean} [props.compact] - Smaller tiles for the preview dialog.
+ * @param {string} [props.layout] - Current layout, so thumbnails match it.
  */
-export default function FramePicker({ frame, setFrame, compact = false }) {
+export default function FramePicker({
+  frame,
+  setFrame,
+  compact = false,
+  layout = "single-horizontal",
+}) {
   const [activeGroup, setActiveGroup] = useState(
     () => FRAMES.find(({ key }) => key === frame)?.group || FRAME_GROUPS[0].key,
   );
@@ -91,6 +105,7 @@ export default function FramePicker({ frame, setFrame, compact = false }) {
             selected={frame === key}
             onSelect={setFrame}
             compact={compact}
+            layout={layout}
           />
         ))}
       </Box>

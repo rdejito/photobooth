@@ -2,7 +2,7 @@ import { downloadDataUrl, littleMomentsFilename } from "../download.js";
 
 describe("littleMomentsFilename", () => {
   it("builds the app-wide photo filename", () => {
-    expect(littleMomentsFilename("abc-123")).toBe("little-moments-abc-123.png");
+    expect(littleMomentsFilename("abc-123")).toBe("little-moments-abc-123.jpg");
   });
 });
 
@@ -20,6 +20,6 @@ describe("downloadDataUrl", () => {
 
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(element.href).toBe(dataUrl);
-    expect(element.download).toBe("little-moments-snap-7.png");
+    expect(element.download).toBe("little-moments-snap-7.jpg");
   });
 });

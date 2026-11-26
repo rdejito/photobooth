@@ -54,6 +54,9 @@ npm install
 npm run dev
 ```
 
+For a reproducible install from the lockfile, use `npm ci` instead of
+`npm install`.
+
 Open the URL printed by Vite, usually `http://localhost:5173`. The development
 server listens on the local network, so other devices on the same Wi-Fi can open
 it using your computer's local IP address.
@@ -85,92 +88,199 @@ the code they cover.
 The codebase follows Atomic Design: components live in `atoms`, `molecules`,
 `organisms`, `templates` and `pages` under `src/components`, and everything on
 screen is composed bottom-up from there. Long MUI style objects live in
-`src/theme/styles/<name>.js` so components stay under 250 lines; shared visual
-tokens live in `src/theme/tokens.js`.
+`src/theme/styles/<name>.js` so components stay under 250 lines. Colours are
+currently written literally in those modules; `src/theme/tokens.js` is an
+unused legacy module.
 
 ```
 photobooth/
-├── index.html                     Vite entry document (mounts #root)
-├── vite.config.js                 Vite + React plugin, dev server host, test config
-├── vitest.config.js               Vitest config (jsdom, setup file)
-├── scripts/
-│   ├── run-vitest.js              Wrapper used by `npm test`
-│   └── check-file-length.js       Enforces the 250-line-per-file cap (`npm run check:size`)
+├── .env.example
+├── AGENTS.md
+├── README.md
+├── index.html
+├── package-lock.json
+├── package.json
 ├── public/
-│   └── icon.svg                   Favicon
-└── src/
-    ├── main.jsx                   Boots React, applies ThemeProvider + CssBaseline
-    ├── App.jsx                    Root: wires the hooks, renders Home or Booth page,
-    │                              hosts the global flash overlay
-    ├── setupTests.js              Testing Library / jest-dom setup
-    ├── lib/
-    │   ├── constants.js           FRAMES, FRAME_GROUPS and LAYOUTS lists, burst length
-    │   ├── utils.js               Room-code to peer-id mapping, label helpers,
-    │   │                          gallery entry factory
-    │   ├── cameraTileLayout.js    Shared-height live tile geometry for mixed
-    │   │                          ratios, with an arrangement that fills the stage
-    │   └── download.js            Shared image-download helper + filename policy
-    ├── theme/
-    │   ├── muiTheme.js            Shared MUI theme
-    │   ├── tokens.js              Shared COLORS / SURFACES / FONTS tokens
-    │   └── styles/                One style module per component or screen:
-    │                              homeTemplate, boothTemplate, cameraStage,
-    │                              photoPreview, galleryPanel, joinRoomPanel, ...
-    ├── services/
-    │   ├── PhotoTransfer.js       Chunked, size-limited photo transfer over a
-    │   │                          PeerJS data connection
-    │   ├── PeerRoomMessaging.js   Room protocol: join/leave, roster, camera state,
-    │   │                          countdown, photo relay, room-full/closed handling
-    │   ├── PeerRoomSession.js     Owns the Peer, the mesh of calls and data
-    │   │                          connections, and participant state
-    │   └── peerFactory.js         Creates the Peer with the configured ICE/TURN
-    │                              servers
-    ├── hooks/
-    │   ├── usePeerRoom.js         Camera access + room lifecycle (create/join/leave,
-    │   │                          toggle camera, connection status)
-    │   ├── usePhotoCapture.js     Capture session shell: countdown/flash/preview
-    │   │                          state and channel glue between the capture modules
-    │   ├── usePhotoGallery.js     Persists the local photo gallery in localStorage
-    │   ├── useCameraTileSizing.js Sizes camera tiles to fill the stage and
-    │   │                          reflows them on resize / rotation
-    │   └── capture/
-    │       ├── captureSequence.js Four-shot countdown/snapshot controller + timers
-    │       ├── hostComposer.js    Host-side: compose, re-compose, save and broadcast
-    │       ├── peerInbox.js       Guest-side: apply incoming photo/countdown messages
-    │       ├── photoComposer.js   Canvas render + frame-font loading helpers
-    │       └── previewPublisher.js Photo message building/publishing (revision ids)
-    ├── rendering/
-    │   ├── PhotoRenderer.js       Top-level render: picks a frame renderer and
-    │   │                          applies the single or burst-shot layout
-    │   ├── canvas.js              Canvas primitives and group-shot composition
-    │   ├── frameFonts.js          Self-hosted @fontsource imports + loadFrameFonts
-    │   ├── frameThumbnail.js      Real no-photo frame thumbnails (cached)
-    │   └── frames/                One renderer per frame: classic, arcade, polaroid,
-    │       │                      film, none, steampunk, cyberpunk, darkVictorian,
-    │       │                      pop/* (pop/blush/noir/mint), scrapbook/*
-    │       ├── units.js           Design-unit sizes, slot geometry, scaling helper
-    │       ├── units/             designUnits, primitives, slotPainting modules
-    │       ├── pop/               Pop-family renderers: palettes, ornaments, copy
-    │       ├── scrapbook/         Scrapbook renderers: ornaments, paper
-    │       └── shared.js          Labels, fonts, cached backgrounds, slot photos
-    ├── components/
-    │   ├── atoms/                 Smallest units: ActionButton, CameraIcon,
-    │   │                          FlashOverlay, StatusDot, BrandMark
-    │   ├── molecules/             Single-purpose combinations of atoms: JoinRoomPanel,
-    │   │                          PickerOptionButton, RoomCodeCard, ConnectionPill,
-    │   │                          CountdownOverlay, WaitingBanner, SiteNav,
-    │   │                          GalleryCard, GalleryDialog
-    │   └── organisms/             Sections composed of atoms/molecules: VideoPreview,
-    │                              PhotoControls, FramePicker, LayoutPicker,
-    │                              PhotoPreview, GalleryPanel, CameraStage,
-    │                              BoothHeader, BoothIntro, HomeHeroCopy, PhotoArtwork
-    ├── templates/
-    │   ├── HomeTemplate.jsx       Landing layout: nav + hero copy + artwork + join card
-    │   └── BoothTemplate.jsx      In-room layout: header, intro, stage, controls,
-    │                              customization, preview and gallery dialogs
-    └── pages/
-        ├── HomePage.jsx           Landing page (thin shell over HomeTemplate)
-        └── BoothPage.jsx          In-room photobooth screen (shell over BoothTemplate)
+│   └── icon.svg
+├── scripts/
+│   ├── check-file-length.js
+│   └── run-vitest.js
+├── src/
+│   ├── App.jsx
+│   ├── components/
+│   │   ├── __tests__/
+│   │   │   ├── booth-controls.test.jsx
+│   │   │   ├── booth-readiness.test.jsx
+│   │   │   ├── camera-crop-indicator.test.jsx
+│   │   │   ├── frame-picker-layout.test.jsx
+│   │   │   ├── frame-picker-thumbnails.test.jsx
+│   │   │   ├── gallery-dialog.test.jsx
+│   │   │   ├── gallery-panel.test.jsx
+│   │   │   ├── home-page.test.jsx
+│   │   │   ├── mui-theme.test.jsx
+│   │   │   ├── photo-preview-storage-and-disposal.test.jsx
+│   │   │   ├── style-regression.test.jsx
+│   │   │   └── video-preview-disconnect.test.jsx
+│   │   ├── atoms/
+│   │   │   ├── ActionButton.jsx
+│   │   │   ├── BrandMark.jsx
+│   │   │   ├── CameraIcon.jsx
+│   │   │   ├── FlashOverlay.jsx
+│   │   │   ├── PhotoAreaGuide.jsx
+│   │   │   └── StatusDot.jsx
+│   │   ├── molecules/
+│   │   │   ├── ConnectionPill.jsx
+│   │   │   ├── CountdownOverlay.jsx
+│   │   │   ├── GalleryCard.jsx
+│   │   │   ├── GalleryDialog.jsx
+│   │   │   ├── JoinRoomPanel.jsx
+│   │   │   ├── PickerOptionButton.jsx
+│   │   │   ├── RoomCodeCard.jsx
+│   │   │   ├── SiteNav.jsx
+│   │   │   └── WaitingBanner.jsx
+│   │   └── organisms/
+│   │       ├── BoothHeader.jsx
+│   │       ├── BoothIntro.jsx
+│   │       ├── CameraStage.jsx
+│   │       ├── FramePicker.jsx
+│   │       ├── GalleryPanel.jsx
+│   │       ├── HomeHeroCopy.jsx
+│   │       ├── LayoutPicker.jsx
+│   │       ├── PhotoArtwork.jsx
+│   │       ├── PhotoControls.jsx
+│   │       ├── PhotoCustomizePanel.jsx
+│   │       ├── PhotoPreview.jsx
+│   │       └── VideoPreview.jsx
+│   ├── hooks/
+│   │   ├── __tests__/
+│   │   │   ├── useCameraTileSizing.test.jsx
+│   │   │   ├── usePeerRoom.test.jsx
+│   │   │   ├── usePeerRoomGuards.test.jsx
+│   │   │   ├── usePeerRoomRejoin.test.jsx
+│   │   │   ├── usePhotoCapture.test.jsx
+│   │   │   ├── usePhotoCapturePreview.test.jsx
+│   │   │   └── usePhotoGallery.test.js
+│   │   ├── capture/
+│   │   │   ├── __tests__/
+│   │   │   │   ├── captureSequence.test.js
+│   │   │   │   ├── hostComposer.test.js
+│   │   │   │   ├── hostComposerGeneration.test.js
+│   │   │   │   ├── peerInbox.test.js
+│   │   │   │   ├── photoClear.test.js
+│   │   │   │   └── previewPublisher.test.js
+│   │   │   ├── captureSequence.js
+│   │   │   ├── hostComposer.js
+│   │   │   ├── peerInbox.js
+│   │   │   ├── photoComposer.js
+│   │   │   └── previewPublisher.js
+│   │   ├── useCameraTileSizing.js
+│   │   ├── usePeerRoom.js
+│   │   ├── usePhotoCapture.js
+│   │   └── usePhotoGallery.js
+│   ├── lib/
+│   │   ├── __tests__/
+│   │   │   ├── cameraTileLayout.test.js
+│   │   │   ├── download.test.js
+│   │   │   └── rejoin.test.js
+│   │   ├── cameraTileLayout.js
+│   │   ├── constants.js
+│   │   ├── download.js
+│   │   ├── rejoin.js
+│   │   └── utils.js
+│   ├── main.jsx
+│   ├── pages/
+│   │   ├── BoothPage.jsx
+│   │   └── HomePage.jsx
+│   ├── rendering/
+│   │   ├── PhotoRenderer.js
+│   │   ├── __tests__/
+│   │   │   ├── PhotoRenderer.test.js
+│   │   │   ├── cropGuide.test.js
+│   │   │   ├── frameLabels.test.js
+│   │   │   ├── frameRegistry.test.js
+│   │   │   ├── frameThumbnail.test.js
+│   │   │   ├── groupShot.test.js
+│   │   │   └── slotPainting.test.js
+│   │   ├── canvas.js
+│   │   ├── cropGuide.js
+│   │   ├── frameFonts.js
+│   │   ├── frameThumbnail.js
+│   │   └── frames/
+│   │       ├── arcade.js
+│   │       ├── classic.js
+│   │       ├── cyberpunk.js
+│   │       ├── darkVictorian.js
+│   │       ├── film.js
+│   │       ├── none.js
+│   │       ├── polaroid.js
+│   │       ├── pop/
+│   │       │   ├── copy.js
+│   │       │   ├── index.js
+│   │       │   ├── ornaments.js
+│   │       │   └── palettes.js
+│   │       ├── scrapbook/
+│   │       │   ├── index.js
+│   │       │   ├── ornaments.js
+│   │       │   └── paper.js
+│   │       ├── shared.js
+│   │       ├── steampunk.js
+│   │       ├── units/
+│   │       │   ├── designUnits.js
+│   │       │   ├── primitives.js
+│   │       │   └── slotPainting.js
+│   │       └── units.js
+│   ├── services/
+│   │   ├── PeerRoomBroadcast.js
+│   │   ├── PeerRoomLifecycle.js
+│   │   ├── PeerRoomMessaging.js
+│   │   ├── PeerRoomSession.js
+│   │   ├── PhotoTransfer.js
+│   │   ├── __tests__/
+│   │   │   ├── PeerRoomCountdown.test.js
+│   │   │   ├── PeerRoomLifecycle.test.js
+│   │   │   ├── PeerRoomLifecycleToken.test.js
+│   │   │   ├── PeerRoomMessaging.test.js
+│   │   │   ├── PeerRoomMessagingFailure.test.js
+│   │   │   ├── PeerRoomSession.test.js
+│   │   │   ├── PeerRoomSessionCalls.test.js
+│   │   │   ├── PeerRoomSessionRejoin.test.js
+│   │   │   ├── PhotoClear.test.js
+│   │   │   ├── PhotoTransfer.test.js
+│   │   │   ├── lifecycleTestHelpers.js
+│   │   │   ├── peerFactory.test.js
+│   │   │   └── sessionTestHelpers.js
+│   │   └── peerFactory.js
+│   ├── setupTests.js
+│   ├── templates/
+│   │   ├── BoothTemplate.jsx
+│   │   └── HomeTemplate.jsx
+│   └── theme/
+│       ├── breakpoints.js
+│       ├── muiTheme.js
+│       ├── styles/
+│       │   ├── actionButton.js
+│       │   ├── boothHeader.js
+│       │   ├── boothIntro.js
+│       │   ├── boothTemplate.js
+│       │   ├── cameraStage.js
+│       │   ├── framePicker.js
+│       │   ├── galleryCard.js
+│       │   ├── galleryDialog.js
+│       │   ├── galleryPanel.js
+│       │   ├── homeHeroCopy.js
+│       │   ├── homeTemplate.js
+│       │   ├── joinRoomPanel.js
+│       │   ├── layoutPicker.js
+│       │   ├── photoAreaGuide.js
+│       │   ├── photoArtwork.js
+│       │   ├── photoControls.js
+│       │   ├── photoPreview.js
+│       │   ├── pickerOptionButton.js
+│       │   ├── siteNav.js
+│       │   └── videoPreview.js
+│       └── tokens.js
+├── vite.config.js
+└── vitest.config.js
 ```
 
 ### Frames
@@ -183,7 +293,7 @@ the foreground items that sit on frame edges — nothing decorative covers a
 photo. Frames encode as JPEG (the output would otherwise exceed PhotoTransfer's
 4 MB limit and the localStorage gallery budget).
 
-See `docs/` for design specs and the UX report.
+See `docs/` for supplementary notes and code snippets.
 
 ### How it works
 

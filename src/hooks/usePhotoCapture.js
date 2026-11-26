@@ -60,6 +60,14 @@ export function usePhotoCapture({
   const photoRevisionRef = useRef(0);
   const recomposeRequestRef = useRef(0);
   const receivedPhotoRef = useRef(null);
+  const captureGenerationRef = useRef(0);
+
+  // Invalidates both async paths (initial compose and frame/layout recompose)
+  // so a late result can never resurrect a cancelled or closed preview.
+  const invalidatePendingWork = () => {
+    captureGenerationRef.current += 1;
+    recomposeRequestRef.current += 1;
+  };
 
   // The burst controller is created once and re-bound each render so its
   // callbacks always see the latest room state.
@@ -78,7 +86,8 @@ export function usePhotoCapture({
   useEffect(
     () => () => {
       clearTimeout(flashRef.current);
-      sequenceRef.current.clearTimers();
+      sequenceRef.current.cancel();
+      invalidatePendingWork();
     },
     [],
   );
@@ -96,6 +105,7 @@ export function usePhotoCapture({
 
   // A capture failed mid-burst: wipe every trace of it from the UI.
   const abortCapture = (message) => {
+    invalidatePendingWork();
     if (message) setCallStatus(message);
     clearTimeout(flashRef.current);
     setPhotoPending(false);
@@ -144,6 +154,7 @@ export function usePhotoCapture({
     recomposeRequestRef,
     photoSavedRef,
     receivedPhotoRef,
+    captureGenerationRef,
     triggerFlash,
     updateEventName,
     clearSources,
@@ -177,9 +188,9 @@ export function usePhotoCapture({
   };
 
   const cancelCountdown = () => {
-    sequenceRef.current.clearTimers();
+    invalidatePendingWork();
+    sequenceRef.current.cancel();
     clearTimeout(flashRef.current);
-    sequenceRef.current.inProgress = false;
     setShowFlash(false);
     setCountdown(null);
     setShotNumber(0);
@@ -211,6 +222,7 @@ export function usePhotoCapture({
   const savePhoto = () => saveCapturedPhoto(session);
 
   const hidePreview = () => {
+    invalidatePendingWork();
     // An unsaved preview is mirrored on guests; a saved photo stays on their
     // screens so they can still download it.
     const dismissedCaptureId = photoSavedRef.current

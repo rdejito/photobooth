@@ -148,6 +148,7 @@ export class PeerRoomSession {
     if (existingCall && existingCall !== call) existingCall.close();
     this.calls.set(call.peer, call);
     call.on("stream", (stream) => {
+      if (this.calls.get(call.peer) !== call) return;
       this.remoteStreams.set(call.peer, stream);
       this.markPeerConnected(call.peer);
       this.publishParticipants();

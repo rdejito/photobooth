@@ -91,6 +91,19 @@ describe("usePhotoGallery persistence", () => {
     expect(result.current.gallery).toEqual([]);
     expect(warnSpy).toHaveBeenCalled();
   });
+
+  it("leaves unreadable stored bytes untouched until the gallery changes", () => {
+    const raw = "{not json";
+    localStorage.setItem(STORAGE_KEY, raw);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const { result, unmount } = renderHook(() => usePhotoGallery());
+
+    expect(result.current.storageStatus).toMatch(/left untouched/i);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    unmount();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+  });
 });
 
 describe("usePhotoGallery storage status", () => {

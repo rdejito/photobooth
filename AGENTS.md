@@ -69,11 +69,13 @@ directions. The picker thumbnail is derived from the renderer itself
 - **Photos are capped at 4 MB.** `PhotoTransfer` rejects any data URL over
   `MAX_PHOTO_SIZE` and chunks at 12 000 characters. Check the cap before
   adding a payload field.
-- **Peers are trusted more than they should be.**
-  `docs/plans/reports/CODE-REVIEW.md` (2026-10-20) lists open bugs and risks
-  with file:line references, several security-relevant around
-  `PeerRoomMessaging`, `PhotoTransfer` and `PeerRoomLifecycle`. Read it before
-  touching the room protocol.
+- **Peers are trusted more than they should be.** Validate every field of an
+  incoming room message: `PeerRoomMessaging`, `PhotoTransfer` and
+  `PeerRoomLifecycle` are the boundaries. No historical code-review report is
+  committed; the tests in `src/services/__tests__/` are the current spec.
+- **Vite loads `.env` in every mode, including tests.** Keep real TURN values in
+  `.env.local` only; an active `VITE_TURN_URLS` in `.env` changes `createPeer()`
+  and fails `peerFactory.test.js`.
 - **The dev server is LAN-exposed.** `vite.config.js` sets
   `server.host: true`, so `npm run dev` is reachable from other devices on the
   network.
@@ -81,19 +83,17 @@ directions. The picker thumbnail is derived from the renderer itself
 ## Known drift
 
 - `src/theme/tokens.js` is orphaned — nothing imports it, and the style
-  modules inline literal colours. The README's "For developers" section and
-  the file's own docstring both describe a convention the code does not follow.
-- The README's project-structure tree predates `src/lib/rejoin.js`,
-  `src/services/PeerRoomLifecycle.js`, `src/rendering/cropGuide.js`,
-  `src/components/organisms/PhotoCustomizePanel.jsx` and
-  `src/rendering/frames/units/`.
+  modules inline literal colours. Its docstring and the README now say so;
+  don't reintroduce the "shared tokens" convention without wiring it up. The
+  README project tree is generated from the current source tree; keep it that
+  way.
 
 ## Where to look
 
-- `docs/plans/user-stories/` — behaviour specs behind the recent work:
-  rejoin, mixed-device layouts, the live preview crop, guest live preview.
-- `docs/plans/reports/UX-REPORT.md` — UX findings.
-- `docs/plans/reports/CODE-REVIEW.md` — open defects, dated.
+- `README.md` — product behaviour and the generated source tree.
+- `src/services/__tests__/` and `src/hooks/__tests__/` — room/rejoin/capture
+  behaviour specs, including the defects fixed in this working tree.
+- `docs/` — supplementary snippets only; no planning reports are committed.
 
 ## Commits
 

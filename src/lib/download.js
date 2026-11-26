@@ -15,7 +15,7 @@ export function downloadDataUrl(dataUrl, filename) {
   link.click();
 }
 
-/** A `little-moments-<suffix>.png` name for a saved or captured image. */
+/** A `little-moments-<suffix>.jpg` name for a saved or captured image. */
 export function littleMomentsFilename(suffix) {
-  return `little-moments-${suffix}.png`;
+  return `little-moments-${suffix}.jpg`;
 }

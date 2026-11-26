@@ -1,23 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createGalleryEntry } from "../lib/utils.js";
 
 const STORAGE_KEY = "photobooth-gallery";
 
 function loadGallery() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return { photos: [], corrupted: false };
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(stored) ? stored : [];
+    const stored = JSON.parse(raw);
+    return { photos: Array.isArray(stored) ? stored : [], corrupted: !Array.isArray(stored) };
   } catch (error) {
     console.warn("Could not load gallery from localStorage:", error);
-    return [];
+    return { photos: [], corrupted: true };
   }
 }
 
 export function usePhotoGallery() {
-  const [gallery, setGallery] = useState(loadGallery);
-  const [storageStatus, setStorageStatus] = useState("");
+  const [initial] = useState(loadGallery);
+  const [gallery, setGallery] = useState(initial.photos);
+  const [storageStatus, setStorageStatus] = useState(
+    initial.corrupted
+      ? "Your saved gallery couldn't be read. It was left untouched so it can be recovered."
+      : "",
+  );
+  const skipFirstWriteRef = useRef(initial.corrupted);
 
   useEffect(() => {
+    // Never overwrite bytes we couldn't parse on the very first render.
+    if (skipFirstWriteRef.current) {
+      skipFirstWriteRef.current = false;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(gallery));
       setStorageStatus("");

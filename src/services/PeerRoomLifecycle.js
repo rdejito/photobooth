@@ -64,10 +64,11 @@ export function handlePeerDisconnected(session, peerId) {
   if (session.destroyed) return;
   if (peerId === session.peerId || !session.members.includes(peerId)) return;
   session.photoTransfer?.removePeer?.(peerId);
-  // Drop the dead call and its stream so the tile shows the placeholder and a
-  // reconnecting call can take its place: `connectMembers` and
-  // `attachIncomingCall` both skip peers that still have an entry in `calls`.
+  // Close the dead call before dropping it: reconnect helpers skip peers still
+  // in `calls`, and the close handler ignores a call that is no longer current.
+  const call = session.calls.get(peerId);
   session.calls.delete(peerId);
+  call?.close();
   session.remoteStreams.delete(peerId);
   session.disconnectedPeers.add(peerId);
   session.publishParticipants();
@@ -180,8 +181,8 @@ export function handleGuestJoin(session, connection, message) {
       : null;
 
   if (!existing && !verifiedId && session.members.length >= MAX_PARTICIPANTS) {
+    // The rejected guest is told directly; don't overwrite the host's banner.
     connection.send({ type: "room-full" });
-    session.onStatus("This room is full. The limit is four participants.");
     session.connections.delete(connection.peer);
     connection.close();
     return false;

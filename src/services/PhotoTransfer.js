@@ -71,6 +71,7 @@ export class PhotoTransfer {
         eventName: typeof message.eventName === "string" ? message.eventName : "",
         chunks: new Array(message.total),
         received: 0,
+        bytes: 0,
       });
       return;
     }
@@ -89,6 +90,13 @@ export class PhotoTransfer {
     }
     transfer.chunks[message.index] = message.data;
     transfer.received += 1;
+    transfer.bytes += message.data.length;
+    // The chunk-count check above only bounds how many pieces may arrive; a
+    // peer must not be able to retain more than the sender-side size cap.
+    if (transfer.bytes > MAX_PHOTO_SIZE) {
+      this.transfers.delete(key);
+      return;
+    }
     if (transfer.received !== transfer.chunks.length) return;
 
     this.transfers.delete(key);

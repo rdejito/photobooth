@@ -1,10 +1,10 @@
 /**
- * Shared design tokens for the photobooth UI.
+ * Legacy design tokens, kept for reference only.
  *
- * These values are the recurring colours, surfaces and type stacks used by the
- * booth screens. Centralising them here means a palette tweak happens in one
- * place instead of being chased through dozens of `sx` objects. Component-level
- * MUI style objects live in `theme/styles/*` and reference these tokens.
+ * Nothing imports this module today: style modules under `theme/styles/*`
+ * currently inline their colour values. If a palette refactor is undertaken,
+ * this is the natural starting point — until then, don't assume a change here
+ * affects the UI.
  */
 
 /** Core ink + paper colours. */

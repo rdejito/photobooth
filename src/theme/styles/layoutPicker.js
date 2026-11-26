@@ -38,7 +38,7 @@ export function layoutSampleBoxStyles(compact) {
 }
 
 /** Base outlines for each layout's miniature sample. */
-export const SAMPLE_STYLES = {
+export const sampleStyles = {
   "single-horizontal": { width: "92%", height: 26, borderRadius: 8 },
   "single-vertical": { width: 18, height: 40, borderRadius: 8 },
   "grid-2x2": {

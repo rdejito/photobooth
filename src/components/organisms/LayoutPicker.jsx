@@ -7,7 +7,7 @@ import {
   layoutSampleBoxStyles,
   layoutSampleFillStyles,
   layoutSampleTileStyles,
-  SAMPLE_STYLES,
+  sampleStyles,
 } from "../../theme/styles/layoutPicker.js";
 
 /**
@@ -26,13 +26,13 @@ function LayoutOption({ layoutKey, label, selected, onSelect, compact }) {
       previewSx={{ ...layoutSampleBoxStyles(compact), ...layoutPickerStyles.previewBox }}
     >
       {layoutKey === "grid-2x2" ? (
-        <Box sx={{ ...SAMPLE_STYLES[layoutKey], ...layoutGridSampleStyles(selected) }}>
+        <Box sx={{ ...sampleStyles[layoutKey], ...layoutGridSampleStyles(selected) }}>
           {[0, 1, 2, 3].map((slot) => (
             <Box key={slot} sx={layoutSampleTileStyles} />
           ))}
         </Box>
       ) : (
-        <Box sx={{ ...SAMPLE_STYLES[layoutKey], ...layoutSampleFillStyles(layoutKey, selected) }} />
+        <Box sx={{ ...sampleStyles[layoutKey], ...layoutSampleFillStyles(layoutKey, selected) }} />
       )}
     </PickerOptionButton>
   );

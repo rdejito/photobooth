@@ -26,10 +26,9 @@ const getCameraPermissionMessage = (error) => {
 };
 
 /**
- * Requests the booth's media stream: a front-facing, 4:3-ish camera plus the
- * microphone. If the mic is missing or refused, the request is retried
- * video-only — that must not lock someone out of the booth. A blocked camera
- * fails the retry too, and the normal permission message is shown.
+ * Requests a front-facing, 4:3-ish camera plus the mic, retrying video-only if
+ * the mic is unavailable. A blocked camera fails both and shows the usual
+ * permission message.
  */
 async function requestBoothStream() {
   const video = { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 960 } };
@@ -67,12 +66,15 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
         sessionRef.current.destroy();
         sessionRef.current = null;
       }
+      if (role === "guest") saveRejoinSession(room, deviceId, rejoinToken);
       const session = new PeerRoomSession({
         stream,
         deviceId,
         rejoinToken,
         onRejoinToken: (token) => {
-          if (role === "guest") saveRejoinSession(room, deviceId, token);
+          if (role === "guest" && sessionRef.current === session) {
+            saveRejoinSession(room, deviceId, token);
+          }
         },
         onParticipants: setParticipants,
         onStatus: setCallStatus,
@@ -89,6 +91,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
           setJoinStatus("This room is full. The limit is four participants.");
         },
         onRoomClosed: () => {
+          if (sessionRef.current !== session) return;
           onCountdown(null);
           sessionRef.current?.destroy();
           sessionRef.current = null;
@@ -119,6 +122,8 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
     } catch (error) {
       console.error(`Could not ${role === "host" ? "create" : "join"} room:`, error);
       setJoinStatus(getCameraPermissionMessage(error));
+      // No camera means no booth: don't auto-join a room never entered later.
+      if (role === "guest") clearRejoinSession();
     } finally {
       pendingRef.current = false;
     }
@@ -139,19 +144,14 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
       setJoinStatus("Enter a room code first.");
       return;
     }
-    // Remember the room and this device's rejoin id so a refresh or accidental
-    // close can drop the guest back into the same booth. A token is scoped to
-    // its room: joining a different room must not present (or keep) the old one.
+    // Reuse this device's rejoin id, but persist only after camera access
+    // succeeds. A token is room-scoped, so a different code starts with none.
     const saved = readRejoinSession();
     const deviceId = saved?.deviceId || createDeviceId();
     const rejoinToken = saved?.room === room ? saved.rejoinToken : null;
-    saveRejoinSession(room, deviceId, rejoinToken);
     setRoomCode(room);
-    setCallStatus(
-      rejoin
-        ? `Reconnecting to photobooth "${room}"...`
-        : `Joining photobooth "${room}"...`,
-    );
+    const verb = rejoin ? "Reconnecting to" : "Joining";
+    setCallStatus(`${verb} photobooth "${room}"...`);
     startSession("guest", room, deviceId, rejoinToken);
   };
 

@@ -72,6 +72,32 @@ describe("PhotoCaptureSequence", () => {
     expect(handlers.onAbort).not.toHaveBeenCalled();
   });
 
+  it("releases captured snapshots when the burst is cancelled", async () => {
+    const handlers = {
+      getVideoElements: vi.fn(() => [readyParticipant()]),
+      expectedParticipantCount: 1,
+      onCountdown: vi.fn(),
+      onFlash: vi.fn(),
+      onPaused: vi.fn(),
+      onFinished: vi.fn(),
+      onAbort: vi.fn(),
+    };
+    const sequence = new PhotoCaptureSequence(handlers);
+
+    sequence.start();
+    await vi.advanceTimersByTimeAsync(3000);
+    const canvas = sequence.shots[0][0].video;
+    expect(canvas.width).toBe(320);
+
+    sequence.cancel();
+
+    expect(canvas.width).toBe(0);
+    expect(canvas.height).toBe(0);
+    expect(sequence.shots).toEqual([]);
+    expect(sequence.inProgress).toBe(false);
+    expect(handlers.onFinished).not.toHaveBeenCalled();
+  });
+
   it("ignores a second start() while a burst is already running", () => {
     const handlers = { getVideoElements: vi.fn(), expectedParticipantCount: 0, onCountdown: vi.fn(), onFlash: vi.fn(), onPaused: vi.fn(), onFinished: vi.fn(), onAbort: vi.fn() };
     const sequence = new PhotoCaptureSequence(handlers);
