@@ -48,7 +48,7 @@ export default function App() {
   const canCapture =
     room.isHost &&
     room.cameraEnabled &&
-    room.participants.length > 1 &&
+    room.participants.length >= 1 &&
     room.participants.every((participant) => participant.stream);
 
   const capture = usePhotoCapture({
