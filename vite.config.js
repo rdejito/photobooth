@@ -7,11 +7,12 @@ export default defineConfig({
     host: true,
   },
   build: {
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         // Split third-party code from the app. Keeping one vendor chunk avoids
-        // circular imports between React and MUI while staying under the
-        // 500 kB warning threshold.
+        // circular imports between React and MUI; MUI 9 + React 19 put it at
+        // ~525 kB, so the warning limit is raised to match that deliberate size.
         manualChunks(id) {
           if (id.includes('node_modules')) return 'vendor';
           return undefined;
