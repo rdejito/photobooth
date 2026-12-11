@@ -67,7 +67,7 @@ describe("useCameraTileSizing", () => {
     // A wrapping flex row would fit three 168px tiles across 600px, rendering
     // 3+1 even though chooseColumns() picked two columns.
     expect(group.style.getPropertyValue("grid-template-columns")).toBe(
-      "repeat(2, minmax(0, 1fr))",
+      "repeat(2, minmax(0px, 1fr))",
     );
     expect(view.getByTestId("tile-0").style.width).toBe("168px");
     expect(view.getByTestId("tile-0").style.height).toBe("300px");
@@ -78,7 +78,7 @@ describe("useCameraTileSizing", () => {
     const view = render(<Stage count={3} />);
 
     expect(view.getByTestId("group").style.getPropertyValue("grid-template-columns")).toBe(
-      "repeat(2, minmax(0, 1fr))",
+      "repeat(2, minmax(0px, 1fr))",
     );
     expect(view.getByTestId("tile-0").style.getPropertyValue("grid-column")).toBe("");
     expect(view.getByTestId("tile-2").style.getPropertyValue("grid-column")).toBe(
@@ -90,14 +90,14 @@ describe("useCameraTileSizing", () => {
     const view = render(<Stage count={2} />);
     const group = view.getByTestId("group");
     expect(group.style.getPropertyValue("grid-template-columns")).toBe(
-      "repeat(2, minmax(0, 1fr))",
+      "repeat(2, minmax(0px, 1fr))",
     );
 
     stageSize = { width: 600, height: 1200 };
     resizeCallback();
 
     expect(group.style.getPropertyValue("grid-template-columns")).toBe(
-      "repeat(1, minmax(0, 1fr))",
+      "repeat(1, minmax(0px, 1fr))",
     );
     expect(view.getByTestId("tile-0").style.width).toBe("330px");
   });
