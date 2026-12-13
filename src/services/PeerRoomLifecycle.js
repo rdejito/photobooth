@@ -2,22 +2,21 @@ import { DISCONNECT_GRACE_MS, MAX_PARTICIPANTS } from "../lib/constants.js";
 import { createRejoinToken } from "../lib/rejoin.js";
 
 /**
- * Presence and teardown helpers for a `PeerRoomSession`.
- *
- * Split out of `PeerRoomSession` so the class stays focused on room wiring and
- * within the project's line budget. Every function takes the session as its
- * first argument, mirroring the `PeerRoomMessaging` helpers.
+ * Presence and teardown helpers for a `PeerRoomSession` (split out so the
+ * class stays focused on room wiring). Every function takes session first.
  */
 
-/**
- * Marks a join as complete so the pending join timeout stops watching it.
- *
- * @param {object} session - The joining session.
- */
-export function markJoined(session) {
-  session.joined = true;
+/** Clears the pending join timeout, if any. */
+export function clearJoinTimeout(session) {
   clearTimeout(session.joinTimeout);
   session.joinTimeout = null;
+}
+
+/** Marks a join complete so the timeout stops watching it; no-op after failure. */
+export function markJoined(session) {
+  if (session.joinFailed) return;
+  session.joined = true;
+  clearJoinTimeout(session);
 }
 
 /**
@@ -30,9 +29,9 @@ export function markJoined(session) {
  * @param {string} [reason] - Which layer failed; defaults to the join timeout.
  */
 export function failJoin(session, message, reason = "timeout") {
-  if (session.destroyed || session.joined) return;
-  clearTimeout(session.joinTimeout);
-  session.joinTimeout = null;
+  if (session.destroyed || session.joined || session.joinFailed) return;
+  session.joinFailed = true;
+  clearJoinTimeout(session);
   if (reason === "ice-failed") {
     console.info(
       "Direct connection failed: both networks refused the peer-to-peer path. Configure TURN to relay through it (see README).",
@@ -41,10 +40,7 @@ export function failJoin(session, message, reason = "timeout") {
   session.onConnectionFailed(message, reason);
 }
 
-/**
- * Marks a peer as reconnected, cancelling any pending removal. Called when a
- * fresh stream arrives so a brief drop can recover in place.
- */
+/** Marks a peer reconnected, cancelling pending removal (fresh stream arrived). */
 export function markPeerConnected(session, peerId) {
   const timer = session.disconnectTimers.get(peerId);
   if (timer) {

@@ -69,6 +69,47 @@ describe("unauthenticated connection cleanup", () => {
     expect(session.photoTransfer.removePeer).not.toHaveBeenCalled();
   });
 
+  it("closes the previous connection when a replacement attaches for the same peer", () => {
+    const session = createHostSession();
+    const stale = createConnection();
+    const current = createConnection();
+    attachRoomConnection(session, stale);
+
+    attachRoomConnection(session, current);
+
+    expect(stale.close).toHaveBeenCalledTimes(1);
+    expect(session.connections.get("guest-1")).toBe(current);
+  });
+
+  it("ignores data, close, and error events from a replaced connections", () => {
+    const session = createHostSession();
+    const stale = createConnection();
+    const current = createConnection();
+    attachRoomConnection(session, stale);
+    attachRoomConnection(session, current);
+    session.handlePeerDisconnected.mockClear();
+
+    stale.handlers.data({ type: "departing" });
+    stale.handlers.close();
+    stale.handlers.error({ type: "socket-error" });
+
+    expect(session.handlePeerDisconnected).not.toHaveBeenCalled();
+  });
+
+  it("still handles events from the current connection", () => {
+    const session = createHostSession();
+    const stale = createConnection();
+    const current = createConnection();
+    attachRoomConnection(session, stale);
+    attachRoomConnection(session, current);
+    session.handlePeerDisconnected.mockClear();
+
+    current.handlers.data({ type: "departing" });
+    current.handlers.close();
+
+    expect(session.handlePeerDisconnected).toHaveBeenCalledWith("guest-1");
+  });
+
   it("does not drop the current connection when a replaced connection closes late", () => {
     const session = createHostSession();
     const stale = createConnection("stranger-1");
