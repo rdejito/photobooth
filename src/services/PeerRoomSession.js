@@ -61,6 +61,7 @@ export class PeerRoomSession {
     this.disconnectedPeers = new Set();
     this.disconnectTimers = new Map();
     this.joined = false;
+    this.joinFailed = false; // terminal on failure/room-full; late rosters ignored
     this.joinTimeout = null;
     this.destroyed = false;
     this.photoTransfer = new PhotoTransfer({

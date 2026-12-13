@@ -4,7 +4,7 @@ import {
   broadcastRoster,
   sendCameraStates,
 } from "./PeerRoomBroadcast.js";
-import { handleGuestJoin } from "./PeerRoomLifecycle.js";
+import { clearJoinTimeout, handleGuestJoin } from "./PeerRoomLifecycle.js";
 
 // Shown when ICE gives up: signaling reached the host, but neither network let
 // the data/media path through. This is the case a TURN relay exists to fix.
@@ -12,8 +12,17 @@ export const DIRECT_CONNECTION_FAILED_MESSAGE =
   "The direct connection to that room failed — one of the two networks is blocking peer-to-peer traffic. Try another network or mobile data.";
 
 export function attachRoomConnection(session, connection) {
+  // Replace any previous connection for this peer and close it: its handlers
+  // must not act after the handover (a late close from the stale connection
+  // would otherwise disconnect the live peer). Every handler below checks
+  // currency by identity, mirroring the media-call stale guards.
+  const previous = session.connections.get(connection.peer);
   session.connections.set(connection.peer, connection);
+  if (previous && previous !== connection) previous.close?.();
+  const isCurrentConnection = () =>
+    session.connections.get(connection.peer) === connection;
   connection.on("open", () => {
+    if (!isCurrentConnection()) return;
     if (!session.isHost) {
       connection.send({
         type: "join",
@@ -27,11 +36,15 @@ export function attachRoomConnection(session, connection) {
   // well before the join timeout, so a guest hears the real reason instead of
   // waiting out the generic "couldn't reach that room" message.
   connection.on("iceStateChanged", (state) => {
+    if (!isCurrentConnection()) return;
     if (state !== "failed" || session.isHost || session.joined) return;
     session.failJoin(DIRECT_CONNECTION_FAILED_MESSAGE, "ice-failed");
   });
-  connection.on("data", (message) => handleRoomMessage(session, connection, message));
+  connection.on("data", (message) => {
+    if (isCurrentConnection()) handleRoomMessage(session, connection, message);
+  });
   connection.on("close", () => {
+    if (!isCurrentConnection()) return;
     if (!session.isHost && !session.joined) {
       session.failJoin(
         "The connection closed before joining. Check the room code and make sure the host's booth is still open.",
@@ -42,6 +55,7 @@ export function attachRoomConnection(session, connection) {
     session.handlePeerDisconnected(connection.peer);
   });
   connection.on("error", (error) => {
+    if (!isCurrentConnection()) return;
     if (!session.isHost && !session.joined) {
       const message = error.type === "peer-unavailable"
         ? "Couldn't find that room. Check the code and make sure the host's booth is still open."
@@ -106,6 +120,10 @@ function handleRoomMessage(session, connection, message) {
     return;
   }
   if (message.type === "room-full") {
+    // Terminal like the roster-omission path: fire once, disarm the timeout.
+    if (session.joinFailed) return;
+    session.joinFailed = true;
+    clearJoinTimeout(session);
     session.onRoomFull();
     session.onStatus("This room is full. The limit is four participants.");
     return;
@@ -177,6 +195,9 @@ export function parseCountdownMessage(message) {
 }
 
 export function receiveRoster(session, peerIds) {
+  // A failed (or room-full-terminated) join is terminal: a late roster must
+  // not resurrect it, and a destroyed session must ignore everything.
+  if (session.destroyed || session.joinFailed) return;
   if (
     !Array.isArray(peerIds) ||
     peerIds.length > MAX_PARTICIPANTS ||
@@ -187,6 +208,8 @@ export function receiveRoster(session, peerIds) {
     return;
   }
   if (!peerIds.includes(session.peerId)) {
+    session.joinFailed = true;
+    clearJoinTimeout(session);
     session.onRoomFull();
     session.onStatus("This room is full. The limit is four participants.");
     return;
