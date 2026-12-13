@@ -25,6 +25,7 @@ function createGuestSession() {
     joined: false,
     peerId: "self",
     roomHostId: "host",
+    members: ["self"],
     connections: new Map(),
     failJoin: vi.fn(),
     handlePeerDisconnected: vi.fn(),

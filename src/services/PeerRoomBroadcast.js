@@ -12,7 +12,11 @@ export function sendRoster(session, connection) {
 }
 
 export function broadcastRoster(session) {
-  for (const connection of session.connections.values()) sendRoster(session, connection);
+  // Membership-filtered like the other broadcasts: a connection that opened
+  // but never successfully joined must not receive the roster (peer ids).
+  for (const [peerId, connection] of session.connections) {
+    if (session.members.includes(peerId)) sendRoster(session, connection);
+  }
 }
 
 export function broadcastCountdown(session, value, meta = {}) {
