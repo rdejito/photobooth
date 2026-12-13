@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createGalleryEntry } from "../lib/utils.js";
 
 const STORAGE_KEY = "photobooth-gallery";
@@ -46,14 +46,13 @@ export function usePhotoGallery() {
       ? "Your saved gallery couldn't be read. It was left untouched so it can be recovered."
       : "",
   );
-  const skipFirstWriteRef = useRef(initial.corrupted);
-
   useEffect(() => {
-    // Never overwrite bytes we couldn't parse on the very first render.
-    if (skipFirstWriteRef.current) {
-      skipFirstWriteRef.current = false;
-      return;
-    }
+    // Never write the loaded value untouched. A one-shot skip flag is unsafe:
+    // StrictMode replays mount effects in development, so the replay would
+    // burn the flag and write `initial.photos` back — overwriting bytes that
+    // couldn't be parsed. Identity against the loaded array is stable across
+    // replays; add/delete always produce a new array.
+    if (gallery === initial.photos) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(gallery));
       setStorageStatus("");
@@ -63,7 +62,7 @@ export function usePhotoGallery() {
         "Browser storage is full — this photo won't survive a reload. Delete a snapshot to free space.",
       );
     }
-  }, [gallery]);
+  }, [gallery, initial.photos]);
 
   const addPhoto = (dataUrl, frame, layout = "single-horizontal") => {
     const photo = createGalleryEntry(dataUrl, frame, layout);

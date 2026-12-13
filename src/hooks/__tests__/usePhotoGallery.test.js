@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { usePhotoGallery } from "../usePhotoGallery.js";
 
@@ -103,6 +104,19 @@ describe("usePhotoGallery persistence", () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
     unmount();
     expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+  });
+
+  it("leaves unreadable bytes untouched under StrictMode effect replay", () => {
+    const raw = "{not json";
+    localStorage.setItem(STORAGE_KEY, raw);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const { result } = renderHook(() => usePhotoGallery(), { wrapper: StrictMode });
+
+    // StrictMode replays effects in development: the replayed run must not
+    // burn the skip-first-write guard and overwrite the unreadable bytes.
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    expect(result.current.storageStatus).toMatch(/left untouched/i);
   });
 });
 
