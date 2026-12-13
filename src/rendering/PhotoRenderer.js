@@ -39,6 +39,15 @@ export function getFrameRenderer(frameKey) {
 }
 
 /**
+ * Draws a frame directly onto `canvas` at design size: no encoding and no
+ * `drawLayout` inset/margin pass. This is the burst path's drawing step,
+ * shared with picker thumbnails, which downscale the result themselves.
+ */
+export function drawFrame(canvas, context, participants, frame, layout, frameOptions = {}) {
+  getFrameRenderer(frame)(canvas, context, participants, { ...frameOptions, layout });
+}
+
+/**
  * Draws `source` inside `box` at its native aspect ratio, centred, so a layout
  * never stretches the rendered frame to fill a differently-shaped target.
  */
@@ -146,7 +155,7 @@ export function renderPhoto({
       composeGroupShot(shotParticipants),
     );
     try {
-      renderer(canvas, context, [], { ...options, groupShots });
+      drawFrame(canvas, context, [], frame, layout, { ...frameOptions, groupShots });
       return encodeCanvas(canvas, frame);
     } finally {
       groupShots.forEach(releaseCanvas);
