@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLocalStream, createSession } from "./sessionTestHelpers.js";
+import { attachRoomConnection } from "../PeerRoomMessaging.js";
 
 /**
  * Join-failure terminal state: failure fires once, a late roster cannot
@@ -66,6 +67,34 @@ describe("join failure lifecycle", () => {
     expect(session.joined).toBe(false);
     expect(participants).toEqual([]);
     expect(session.onRoomFull).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats an explicit room-full message as terminal too", () => {
+    vi.useFakeTimers();
+    const { session } = guestSession();
+    session.joinTimeout = setTimeout(() => {}, 15000);
+    const handlers = {};
+    const hostConnection = {
+      peer: "host",
+      open: true,
+      send: vi.fn(),
+      close: vi.fn(),
+      on: (event, handler) => {
+        handlers[event] = handler;
+      },
+    };
+    attachRoomConnection(session, hostConnection);
+
+    handlers.data({ type: "room-full" });
+
+    expect(session.onRoomFull).toHaveBeenCalledTimes(1);
+    expect(session.joinTimeout).toBeNull();
+
+    handlers.data({ type: "room-full" });
+    session.receiveRoster(["self", "host"]);
+
+    expect(session.onRoomFull).toHaveBeenCalledTimes(1);
+    expect(session.joined).toBe(false);
   });
 
   it("still joins normally when a valid roster arrives first", () => {

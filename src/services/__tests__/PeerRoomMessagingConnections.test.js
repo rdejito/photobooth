@@ -110,6 +110,43 @@ describe("unauthenticated connection cleanup", () => {
     expect(session.handlePeerDisconnected).toHaveBeenCalledWith("guest-1");
   });
 
+  it("ignores stale open and ICE-failure events on a pending guest session", () => {
+    const session = {
+      isHost: false,
+      joined: false,
+      destroyed: false,
+      peerId: "self",
+      roomHostId: "host",
+      members: ["self"],
+      cameraStates: new Map([["self", true]]),
+      deviceId: "device-1",
+      rejoinToken: null,
+      connections: new Map(),
+      photoTransfer: { removePeer: vi.fn() },
+      failJoin: vi.fn(),
+      handlePeerDisconnected: vi.fn(),
+    };
+    const stale = createConnection("host");
+    const current = createConnection("host");
+    attachRoomConnection(session, stale);
+    attachRoomConnection(session, current);
+
+    stale.handlers.open();
+    stale.handlers.iceStateChanged("failed");
+    expect(stale.send).not.toHaveBeenCalled();
+    expect(session.failJoin).not.toHaveBeenCalled();
+
+    current.handlers.open();
+    expect(current.send).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "join", deviceId: "device-1" }),
+    );
+    current.handlers.iceStateChanged("failed");
+    expect(session.failJoin).toHaveBeenCalledWith(
+      expect.any(String),
+      "ice-failed",
+    );
+  });
+
   it("does not drop the current connection when a replaced connection closes late", () => {
     const session = createHostSession();
     const stale = createConnection("stranger-1");

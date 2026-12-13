@@ -120,6 +120,10 @@ function handleRoomMessage(session, connection, message) {
     return;
   }
   if (message.type === "room-full") {
+    // Terminal like the roster-omission path: fire once, disarm the timeout.
+    if (session.joinFailed) return;
+    session.joinFailed = true;
+    clearJoinTimeout(session);
     session.onRoomFull();
     session.onStatus("This room is full. The limit is four participants.");
     return;
