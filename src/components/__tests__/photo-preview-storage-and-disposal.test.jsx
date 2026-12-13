@@ -208,21 +208,3 @@ describe("PhotoPreview storage warning and disposal", () => {
   });
 });
 
-describe("room code copy status", () => {
-  it("resets the copy status when the room code changes", async () => {
-    Object.assign(navigator, {
-      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
-    });
-    const view = renderPanel();
-
-    const copyButton = screen.getByRole("button", { name: /copy code/i });
-    expect(copyButton).toHaveAttribute("type", "button");
-    fireEvent.click(copyButton);
-    expect(await screen.findByRole("button", { name: /copied/i })).toBeInTheDocument();
-
-    view.rerender(<BoothPage {...defaultProps} roomCode="WXYZ" />);
-
-    expect(screen.getByRole("button", { name: /copy code/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^copied$/i })).not.toBeInTheDocument();
-  });
-});

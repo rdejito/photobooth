@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import BoothHeader from "../components/organisms/BoothHeader.jsx";
 import BoothIntro from "../components/organisms/BoothIntro.jsx";
@@ -63,18 +63,25 @@ export default function BoothTemplate({
 }) {
   const [copyStatus, setCopyStatus] = useState("");
 
-  // A stale "Copied"/failure label must not survive into a different room.
+  // A stale "Copied"/failure label must not survive into a different room,
+  // and neither must a clipboard write that was still pending when the room
+  // changed: the completion is ignored unless its code is still current.
+  const currentRoomCodeRef = useRef(roomCode);
   useEffect(() => {
+    currentRoomCodeRef.current = roomCode;
     setCopyStatus("");
   }, [roomCode]);
 
   // Clipboard copy needs a status line on success or failure.
   const copyRoomCode = async () => {
+    const requestedCode = roomCode;
     try {
-      await navigator.clipboard.writeText(roomCode);
-      setCopyStatus("Copied");
+      await navigator.clipboard.writeText(requestedCode);
+      if (currentRoomCodeRef.current === requestedCode) setCopyStatus("Copied");
     } catch {
-      setCopyStatus("Copy failed — select the code and copy it manually.");
+      if (currentRoomCodeRef.current === requestedCode) {
+        setCopyStatus("Copy failed — select the code and copy it manually.");
+      }
     }
   };
 
