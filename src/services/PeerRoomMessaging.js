@@ -38,6 +38,7 @@ export function attachRoomConnection(session, connection) {
         "connection-closed",
       );
     }
+    dropUnauthenticatedConnection(session, connection);
     session.handlePeerDisconnected(connection.peer);
   });
   connection.on("error", (error) => {
@@ -49,8 +50,23 @@ export function attachRoomConnection(session, connection) {
           : "Couldn't connect to that room. Check your network and try again.";
       session.failJoin(message, error.type === "negotiation-failed" ? "ice-failed" : error.type);
     }
+    dropUnauthenticatedConnection(session, connection);
     session.handlePeerDisconnected(connection.peer);
   });
+}
+
+/**
+ * Drops a connection that never joined (not a seated member) so unauthenticated
+ * peers cannot accumulate in the session map. Identity-guarded: a late
+ * close/error from a replaced connection must not evict the current one.
+ * Members keep their entry through the disconnect grace period; removal
+ * proper happens in `removeMemberFromRoom`.
+ */
+function dropUnauthenticatedConnection(session, connection) {
+  if (session.members.includes(connection.peer)) return;
+  if (session.connections.get(connection.peer) !== connection) return;
+  session.connections.delete(connection.peer);
+  session.photoTransfer?.removePeer?.(connection.peer);
 }
 
 function handleRoomMessage(session, connection, message) {
