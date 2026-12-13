@@ -114,6 +114,22 @@ describe("frame thumbnails", () => {
     await expect(getFrameThumbnail("classic")).resolves.toBe(THUMBNAIL);
   });
 
+  it("does not cache when only the output (thumbnail) context is unavailable", async () => {
+    let outputAvailable = false;
+    let contextCalls = 0;
+    HTMLCanvasElement.prototype.getContext.mockImplementation(() => {
+      contextCalls += 1;
+      // First attempt: scratch context succeeds, output context fails.
+      if (!outputAvailable && contextCalls === 2) return null;
+      return createStubContext();
+    });
+
+    await expect(getFrameThumbnail("classic")).resolves.toBe("");
+
+    outputAvailable = true;
+    await expect(getFrameThumbnail("classic")).resolves.toBe(THUMBNAIL);
+  });
+
   it("renders again after the cache is cleared", async () => {
     await getFrameThumbnail("pop");
     clearFrameThumbnailCache();
