@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review configuration. Keys checked against the V2 schema
+# (docs.coderabbit.ai/reference/configuration). AGENTS.md is the source of
+# truth for project conventions; the path instructions below distill the
+# parts reviewers most often get wrong in this codebase.
+language: en-US
+
+reviews:
+  profile: chill
+
+  # package-lock.json is generated noise for review; dist/ is gitignored.
+  path_filters:
+    - "src/**"
+    - "scripts/**"
+    - ".github/**"
+    - "package.json"
+    - "vite.config.js"
+    - "vitest.config.js"
+    - "index.html"
+    - "AGENTS.md"
+    - "README.md"
+    - ".coderabbit.yaml"
+    - "!package-lock.json"
+
+  path_instructions:
+    - path: "src/services/**"
+      instructions: |
+        - Peers are untrusted: every field of an incoming room message must be validated (type, range, length) at PeerRoomMessaging/PhotoTransfer/PeerRoomLifecycle before use or retention.
+        - Flag unbounded growth: maps keyed by peer-supplied ids, retained strings, and in-flight photo transfers need caps or cleanup on disconnect.
+        - Flag missing identity guards on async events (stale connections/calls acting on replaced state) and non-idempotent terminal callbacks (e.g. join failure firing twice).
+        - The host is the sole roster authority: outbound broadcasts must be membership-filtered. Flag any send to all connections.
+    - path: "src/hooks/**"
+      instructions: |
+        - Watch for async races: generation/request-id guards on all awaited work, and no setState from stale sessions after unmount or supersede.
+        - Timers, listeners, observers, media tracks, and snapshot canvases must be cleaned up on cancel/abort/save/dismiss paths symmetrically — flag asymmetric invalidation.
+        - Save must invalidate in-flight recompose work before releasing source canvases.
+    - path: "src/rendering/**"
+      instructions: |
+        - Draw order is fixed: background/decoration first, photos clipped into slots next, then only foreground pieces on frame edges. Flag anything decorative painted over photos.
+        - Frames encode as JPEG to stay under PhotoTransfer's 4 MB cap. Flag PNG output paths for known frames.
+        - Adding a frame needs coordinated edits: FRAMES + FRAME_GROUPS (src/lib/constants.js), a renderer (src/rendering/frames/), and FRAME_RENDERERS (PhotoRenderer.js). Flag partial additions.
+    - path: "src/components/**"
+      instructions: |
+        - Atomic Design layering is bottom-up: atoms -> molecules -> organisms -> templates -> pages. Flag upward imports (e.g. a molecule importing an organism).
+        - Styling goes through MUI sx with long objects in src/theme/styles/*. Flag large inline style objects in components.
+        - Check accessibility: labelled controls, aria-live for dynamic status changes, visible focus, no colour-only state.
+    - path: "**/__tests__/**"
+      instructions: |
+        - Tests should cover failure and race paths, not only happy paths. Flag a new guard or fix that has no test for the superseded/stale case.
+        - Flag tests coupled to exact copy strings or jsdom serialization details where a semantic assertion is possible.
+
+  merge_risk_instructions: |
+    High risk: peer trust boundaries in src/services/, capture sequencing and generation guards in src/hooks/capture/, PhotoTransfer caps/chunking, and dependency version changes in package.json.
+    Medium risk: rendering changes that alter output pixels, localStorage gallery/rejoin formats, and the 250-line file ceiling (scripts/check-file-length.js).
+    Low risk: docs, comments, test-only changes, and style-module values with no behavior change.
+
+  tools:
+    # No linter/formatter is configured in this repo by design (see AGENTS.md);
+    # keep CodeRabbit's own ESLint/Biome from inventing style rules.
+    eslint:
+      enabled: false
+    biome:
+      enabled: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "README.md"
