@@ -3,12 +3,35 @@ import { createGalleryEntry } from "../lib/utils.js";
 
 const STORAGE_KEY = "photobooth-gallery";
 
+/** A stored entry is usable only with an id (delete/key) and an image. */
+function isUsablePhoto(entry) {
+  return (
+    entry !== null &&
+    typeof entry === "object" &&
+    (typeof entry.id === "number" ||
+      (typeof entry.id === "string" && entry.id !== "")) &&
+    typeof entry.dataUrl === "string" &&
+    entry.dataUrl !== ""
+  );
+}
+
 function loadGallery() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  let raw;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    // Blocked storage (private mode, disabled cookies) must not crash render;
+    // treat it like unreadable bytes: warn and leave storage untouched.
+    console.warn("Could not load gallery from localStorage:", error);
+    return { photos: [], corrupted: true };
+  }
   if (!raw) return { photos: [], corrupted: false };
   try {
     const stored = JSON.parse(raw);
-    return { photos: Array.isArray(stored) ? stored : [], corrupted: !Array.isArray(stored) };
+    if (!Array.isArray(stored)) return { photos: [], corrupted: true };
+    // Drop malformed entries (nulls, missing id/dataUrl) so rendering and
+    // deletePhoto never see shapes they cannot handle.
+    return { photos: stored.filter(isUsablePhoto), corrupted: false };
   } catch (error) {
     console.warn("Could not load gallery from localStorage:", error);
     return { photos: [], corrupted: true };
