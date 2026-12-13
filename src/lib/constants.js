@@ -44,6 +44,11 @@ export const PHOTO_SHOT_COUNT = 4;
 // A room holds the host plus this many guests before it turns people away.
 export const MAX_PARTICIPANTS = 4;
 
+// Shown when joining with an empty room code. The join form compares the
+// current status against this constant to clear it on edit, so both sides
+// must reference it rather than duplicating (or matching) the literal.
+export const ENTER_ROOM_CODE_MESSAGE = "Enter a room code first.";
+
 // How long a dropped participant's tile shows the "Reconnecting…" status
 // before it is removed and the roster reflows. A short window absorbs a brief
 // network blip or a tab reload without losing the seat (see the rejoin story).

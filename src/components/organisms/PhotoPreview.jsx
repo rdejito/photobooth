@@ -91,12 +91,14 @@ export default function PhotoPreview({
         <DialogTitle sx={photoPreviewTitleStyles}>Latest group photo</DialogTitle>
         <DialogContent sx={photoPreviewContentStyles}>
           <Box sx={photoPreviewEditorStyles}>
-            <Box
-              component="img"
-              src={imageData}
-              alt="Your latest group photobooth picture"
-              sx={photoPreviewImageStyles}
-            />
+            {imageData ? (
+              <Box
+                component="img"
+                src={imageData}
+                alt="Your latest group photobooth picture"
+                sx={photoPreviewImageStyles}
+              />
+            ) : null}
             {canCustomize && (
               <>
                 <FramePicker compact frame={frame} setFrame={setFrame} layout={layout} />
@@ -125,7 +127,7 @@ export default function PhotoPreview({
                 </ActionButton>
               )}
               {!photoPending && (
-                <ActionButton onClick={hidePreview} variant="secondary">
+                <ActionButton onClick={() => requestClose()} variant="secondary">
                   Take another
                 </ActionButton>
               )}

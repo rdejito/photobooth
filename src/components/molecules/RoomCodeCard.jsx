@@ -19,7 +19,7 @@ export default function RoomCodeCard({ roomCode, copyStatus, onCopy }) {
       <Typography component="span">PHOTOBOOTH CODE</Typography>
       <Typography component="strong">{roomCode || "------"}</Typography>
       <Typography component="small">Invite up to three guests</Typography>
-      <Button variant="outlined" onClick={onCopy} disabled={!roomCode}>
+      <Button type="button" variant="outlined" onClick={onCopy} disabled={!roomCode}>
         {copyStatus || "Copy code"}
       </Button>
     </Box>
