@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CameraIcon from "../atoms/CameraIcon.jsx";
+import { ENTER_ROOM_CODE_MESSAGE } from "../../lib/constants.js";
 import {
   joinActionsGridStyles,
   joinBadgeStyles,
@@ -82,7 +83,7 @@ export default function JoinRoomPanel({
             value={roomInput}
             onChange={(event) => {
               setRoomInput(event.target.value.toUpperCase());
-              if (joinStatus === "Enter a room code first.") setJoinStatus("");
+              if (joinStatus === ENTER_ROOM_CODE_MESSAGE) setJoinStatus("");
             }}
             placeholder="e.g. GEMS22"
             fullWidth

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import BoothHeader from "../components/organisms/BoothHeader.jsx";
 import BoothIntro from "../components/organisms/BoothIntro.jsx";
@@ -62,6 +62,11 @@ export default function BoothTemplate({
   deletePhoto,
 }) {
   const [copyStatus, setCopyStatus] = useState("");
+
+  // A stale "Copied"/failure label must not survive into a different room.
+  useEffect(() => {
+    setCopyStatus("");
+  }, [roomCode]);
 
   // Clipboard copy needs a status line on success or failure.
   const copyRoomCode = async () => {

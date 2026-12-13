@@ -129,6 +129,73 @@ describe("PhotoPreview storage warning and disposal", () => {
     confirmSpy.mockRestore();
   });
 
+  it("routes Take another through the same discard confirmation as Esc", () => {
+    const hidePreview = vi.fn();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(
+      <PhotoPreview
+        canvasRef={{ current: null }}
+        imageData="data:image/png;base64,iVBORw0KGgo="
+        visible
+        canCustomize
+        photoPending={false}
+        frame="classic"
+        setFrame={() => {}}
+        savePhoto={() => {}}
+        hidePreview={hidePreview}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /take another/i }));
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(hidePreview).not.toHaveBeenCalled();
+
+    confirmSpy.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: /take another/i }));
+    expect(hidePreview).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a guest use Take another without any confirmation", () => {
+    const hidePreview = vi.fn();
+    const confirmSpy = vi.spyOn(window, "confirm");
+    render(
+      <PhotoPreview
+        canvasRef={{ current: null }}
+        imageData="data:image/png;base64,iVBORw0KGgo="
+        visible
+        canCustomize={false}
+        photoPending={false}
+        frame="classic"
+        setFrame={() => {}}
+        savePhoto={() => {}}
+        hidePreview={hidePreview}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /take another/i }));
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(hidePreview).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders no broken image while the composed photo is not ready yet", () => {
+    render(
+      <PhotoPreview
+        canvasRef={{ current: null }}
+        imageData=""
+        visible
+        canCustomize={false}
+        photoPending
+        frame="classic"
+        setFrame={() => {}}
+        savePhoto={() => {}}
+        hidePreview={() => {}}
+      />,
+    );
+
+    expect(screen.queryByAltText(/latest group photobooth picture/i)).not.toBeInTheDocument();
+  });
+
   it("shows the gallery storage warning in the photo preview", () => {
     renderPanel({
       showPreview: true,
@@ -138,5 +205,24 @@ describe("PhotoPreview storage warning and disposal", () => {
     });
 
     expect(screen.getByRole("status")).toHaveTextContent(/storage is full/i);
+  });
+});
+
+describe("room code copy status", () => {
+  it("resets the copy status when the room code changes", async () => {
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    const view = renderPanel();
+
+    const copyButton = screen.getByRole("button", { name: /copy code/i });
+    expect(copyButton).toHaveAttribute("type", "button");
+    fireEvent.click(copyButton);
+    expect(await screen.findByRole("button", { name: /copied/i })).toBeInTheDocument();
+
+    view.rerender(<BoothPage {...defaultProps} roomCode="WXYZ" />);
+
+    expect(screen.getByRole("button", { name: /copy code/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^copied$/i })).not.toBeInTheDocument();
   });
 });

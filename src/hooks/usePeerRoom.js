@@ -7,6 +7,7 @@ import {
   readRejoinSession,
   saveRejoinSession,
 } from "../lib/rejoin.js";
+import { ENTER_ROOM_CODE_MESSAGE } from "../lib/constants.js";
 
 const getCameraPermissionMessage = (error) => {
   if (!error) return "We couldn’t access your camera or microphone. Please allow camera access in your browser and try again.";
@@ -141,7 +142,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
   const joinRoom = (roomInput, { rejoin = false } = {}) => {
     const room = normalizeRoomCode(roomInput || "");
     if (!room) {
-      setJoinStatus("Enter a room code first.");
+      setJoinStatus(ENTER_ROOM_CODE_MESSAGE);
       return;
     }
     // Reuse this device's rejoin id, but persist only after camera access
