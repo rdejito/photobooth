@@ -82,6 +82,54 @@ describe("frame thumbnails", () => {
     expect(HTMLCanvasElement.prototype.toDataURL).not.toHaveBeenCalled();
   });
 
+  it("renders real thumbnails at 148px wide, preserving layout aspect", async () => {
+    const sizes = [];
+    HTMLCanvasElement.prototype.toDataURL.mockImplementation(function captureSize() {
+      sizes.push([this.width, this.height]);
+      return THUMBNAIL;
+    });
+
+    await getFrameThumbnail("classic", "single-horizontal");
+    await getFrameThumbnail("classic", "single-vertical");
+    await getFrameThumbnail("classic", "grid-2x2");
+
+    // Design sizes 1280x360 / 340x1090 / 720x696 scaled to width 148 —
+    // not the full-size design canvas the non-burst path used to produce.
+    expect(sizes).toEqual([
+      [148, 42],
+      [148, 474],
+      [148, 143],
+    ]);
+  });
+
+  it("does not cache a failed render: a null context is retried next time", async () => {
+    let available = false;
+    HTMLCanvasElement.prototype.getContext.mockImplementation(() =>
+      available ? createStubContext() : null,
+    );
+
+    await expect(getFrameThumbnail("classic")).resolves.toBe("");
+
+    available = true;
+    await expect(getFrameThumbnail("classic")).resolves.toBe(THUMBNAIL);
+  });
+
+  it("does not cache when only the output (thumbnail) context is unavailable", async () => {
+    let outputAvailable = false;
+    let contextCalls = 0;
+    HTMLCanvasElement.prototype.getContext.mockImplementation(() => {
+      contextCalls += 1;
+      // First attempt: scratch context succeeds, output context fails.
+      if (!outputAvailable && contextCalls === 2) return null;
+      return createStubContext();
+    });
+
+    await expect(getFrameThumbnail("classic")).resolves.toBe("");
+
+    outputAvailable = true;
+    await expect(getFrameThumbnail("classic")).resolves.toBe(THUMBNAIL);
+  });
+
   it("renders again after the cache is cleared", async () => {
     await getFrameThumbnail("pop");
     clearFrameThumbnailCache();
