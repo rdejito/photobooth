@@ -65,6 +65,10 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Pause automatic reviews after two reviewed pushes (the initial review
+    # plus one incremental re-review). Later pushes are not re-reviewed
+    # automatically; trigger a manual review when one is wanted.
+    auto_pause_after_reviewed_commits: 2
 
 knowledge_base:
   code_guidelines:
