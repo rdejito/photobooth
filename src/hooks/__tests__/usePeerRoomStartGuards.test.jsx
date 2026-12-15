@@ -101,58 +101,6 @@ describe("usePeerRoom start guards", () => {
     expect(screen.getByTestId("room-code").textContent).toBe("WXYZ");
   });
 
-  it("ignores a second create while the first is still waiting on the camera", async () => {
-    const gate = deferred();
-    const getUserMedia = vi.fn(() => gate.promise);
-    setGetUserMedia(getUserMedia);
-    render(<Harness />);
-
-    await act(async () => {
-      fireEvent.click(screen.getByText("create-room"));
-    });
-    const firstCode = screen.getByTestId("room-code").textContent;
-    await act(async () => {
-      fireEvent.click(screen.getByText("create-room"));
-    });
-
-    expect(getUserMedia).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("room-code").textContent).toBe(firstCode);
-
-    await act(async () => {
-      gate.resolve(streamMock);
-    });
-  });
-
-  it("lets a create with a different typed code supersede a pending create", async () => {
-    const gateA = deferred();
-    const gateB = deferred();
-    let gumCalls = 0;
-    const getUserMedia = vi.fn(() => {
-      gumCalls += 1;
-      return gumCalls === 1 ? gateA.promise : gateB.promise;
-    });
-    setGetUserMedia(getUserMedia);
-    render(<Harness />);
-
-    await act(async () => {
-      fireEvent.click(screen.getByText("create-aaaa"));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByText("create-bbbb"));
-    });
-    expect(gumCalls).toBe(2);
-
-    await act(async () => {
-      gateA.resolve(streamMock);
-    });
-    expect(sessionRef.current).toBeNull();
-
-    await act(async () => {
-      gateB.resolve(streamMock);
-    });
-    expect(sessionRef.current.startHost).toHaveBeenCalledWith("BBBB22");
-  });
-
   it("does not let a superseded start failure overwrite the newer session", async () => {
     const gateA = deferred();
     const gateB = deferred();

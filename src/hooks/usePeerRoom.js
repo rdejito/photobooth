@@ -29,9 +29,9 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
   const requestIdRef = useRef(0);
   const unmountedRef = useRef(false);
 
-  const startSession = async (role, room, deviceId = null, rejoinToken = null) => {
+  const startSession = async (role, room, deviceId = null, rejoinToken = null, generatedRoom = false) => {
     const requestId = ++requestIdRef.current;
-    pendingRef.current = { requestId, role, room };
+    pendingRef.current = { requestId, role, room, generatedRoom };
     let stream = null;
     let session = null;
     try {
@@ -131,18 +131,20 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
     const typedRoom = normalizeRoomCode(roomInput);
     const room = typedRoom ||
       normalizeRoomCode(Math.random().toString(36).slice(2, 7));
-    // Duplicate submits (same code, or no code chosen) are ignored while a
-    // create is pending; a different typed code deliberately supersedes it.
+    // Duplicate submits are ignored while a create is pending: the same
+    // code, or another empty submit after an empty one. A different typed
+    // code — or generating after a typed attempt — deliberately supersedes.
     if (
       pendingRef.current?.role === "host" &&
-      (pendingRef.current.room === room || !typedRoom)
+      (pendingRef.current.room === room ||
+        (!typedRoom && pendingRef.current.generatedRoom))
     ) {
       return;
     }
     setRoomInput(room);
     setRoomCode(room);
     setCallStatus(`Opening photobooth "${room}"...`);
-    startSession("host", room);
+    startSession("host", room, null, null, !typedRoom);
   };
 
   const joinRoom = (roomInput, { rejoin = false } = {}) => {

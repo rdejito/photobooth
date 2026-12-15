@@ -121,6 +121,40 @@ describe("usePeerRoom late-callback guards", () => {
     expect(readRejoinSession().rejoinToken).toBe(null);
   });
 
+  it("stops only the superseded attempt's tracks when it resolves late", async () => {
+    const gateA = deferred();
+    const trackA = { stop: vi.fn() };
+    const trackB = { stop: vi.fn() };
+    let gumCalls = 0;
+    const getUserMedia = vi.fn(() => {
+      gumCalls += 1;
+      return gumCalls === 1
+        ? gateA.promise
+        : Promise.resolve({ getTracks: () => [trackB] });
+    });
+    setGetUserMedia(getUserMedia);
+    render(<Harness />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText("leave-room"));
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    const sessionB = sessionRef.current;
+    expect(sessionB).not.toBeNull();
+
+    await act(async () => {
+      gateA.resolve({ getTracks: () => [trackA] });
+    });
+
+    expect(trackA.stop).toHaveBeenCalledOnce();
+    expect(trackB.stop).not.toHaveBeenCalled();
+    expect(sessionRef.current).toBe(sessionB);
+    expect(destroyMock).not.toHaveBeenCalled();
+  });
+
   it("does not save a rejoin entry when camera access fails", async () => {
     Object.defineProperty(window.navigator, "mediaDevices", {
       configurable: true,

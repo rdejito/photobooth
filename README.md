@@ -155,6 +155,7 @@ photobooth/
 │   │   ├── __tests__/
 │   │   │   ├── useCameraTileSizing.test.jsx
 │   │   │   ├── usePeerRoom.test.jsx
+│   │   │   ├── usePeerRoomCreateGate.test.jsx
 │   │   │   ├── usePeerRoomGuards.test.jsx
 │   │   │   ├── usePeerRoomRejoin.test.jsx
 │   │   │   ├── usePeerRoomStartGuards.test.jsx
