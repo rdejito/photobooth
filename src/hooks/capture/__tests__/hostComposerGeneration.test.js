@@ -54,6 +54,7 @@ describe("completeCapture cancellation", () => {
     const canvas = { width: 320, height: 240 };
     const shots = [[{ video: canvas, label: "A" }]];
 
+    session.sequence.shots = shots;
     const composing = completeCapture(session, shots);
     session.captureGenerationRef.current += 1;
     pending.resolve({ dataUrl: "data:image/jpeg;base64,late" });
@@ -75,6 +76,7 @@ describe("completeCapture cancellation", () => {
     const session = makeSession();
     const shots = [[{ video: { width: 320, height: 240 }, label: "A" }]];
 
+    session.sequence.shots = shots;
     const composing = completeCapture(session, shots);
     session.captureGenerationRef.current += 1;
     pending.reject(new Error("compose failed late"));
@@ -83,6 +85,32 @@ describe("completeCapture cancellation", () => {
     expect(session.setPhotoPending).toHaveBeenCalledWith(false);
     expect(session.sequence.inProgress).toBe(false);
     expect(session.setCallStatus).not.toHaveBeenCalled();
+    expect(session.broadcastPhoto).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["succeeds", (pending) => pending.resolve({ dataUrl: "data:image/jpeg;base64,late" })],
+    ["rejects", (pending) => pending.reject(new Error("compose failed late"))],
+  ])("does not reset a newer capture when a stale compose %s", async (_label, settle) => {
+    composePhotoMock.mockReset();
+    const pending = deferred();
+    composePhotoMock.mockReturnValue(pending.promise);
+    const session = makeSession();
+    const canvas = { width: 320, height: 240 };
+    const shots = [[{ video: canvas, label: "A" }]];
+    session.sequence.shots = shots;
+
+    const composing = completeCapture(session, shots);
+    // Cancel A, then B starts (new shots array owns the sequence) before A settles.
+    session.captureGenerationRef.current += 1;
+    session.sequence.shots = [[{ video: { width: 1, height: 1 }, label: "B" }]];
+    session.sequence.inProgress = true;
+    settle(pending);
+    await composing;
+
+    expect([canvas.width, canvas.height]).toEqual([0, 0]);
+    expect(session.setPhotoPending).not.toHaveBeenCalledWith(false);
+    expect(session.sequence.inProgress).toBe(true);
     expect(session.broadcastPhoto).not.toHaveBeenCalled();
   });
 

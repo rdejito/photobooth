@@ -40,8 +40,13 @@ export async function completeCapture(session, shots) {
     // don't reopen the preview or publish to a session that is already gone.
     if (generation !== null && captureGenerationRef.current !== generation) {
       releaseSnapshotCanvases(shots);
-      setPhotoPending(false);
-      sequence.inProgress = false;
+      // Only unwind the shared flags when no newer burst has adopted the
+      // sequence (starting/cancelling replaces its shots array); a stale
+      // compose must never clear a live capture's pending/in-progress state.
+      if (sequence.shots === shots) {
+        setPhotoPending(false);
+        sequence.inProgress = false;
+      }
       return;
     }
     if (result.error) {
@@ -74,8 +79,11 @@ export async function completeCapture(session, shots) {
     });
   } catch (error) {
     if (generation !== null && captureGenerationRef.current !== generation) {
-      setPhotoPending(false);
-      sequence.inProgress = false;
+      releaseSnapshotCanvases(shots);
+      if (sequence.shots === shots) {
+        setPhotoPending(false);
+        sequence.inProgress = false;
+      }
       return;
     }
     console.error("Failed to capture photo:", error);

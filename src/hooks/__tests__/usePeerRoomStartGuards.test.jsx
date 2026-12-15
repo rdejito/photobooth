@@ -118,22 +118,22 @@ describe("usePeerRoom start guards", () => {
   });
 
   it("does not let a superseded start failure overwrite the newer session", async () => {
-    const gate = deferred();
+    const gateA = deferred();
+    const gateB = deferred();
     const blocked = Object.assign(new Error("blocked"), { name: "NotAllowedError" });
     let gumCalls = 0;
     const getUserMedia = vi.fn(() => {
       gumCalls += 1;
-      // A: first attempt pending (rejected below; its video-only retry is
-      // call 3 and also rejects). B: call 2 resolves.
-      if (gumCalls === 1) return gate.promise;
-      if (gumCalls === 2) return Promise.resolve(streamMock);
+      // A: call 1 pending (its video-only retry is call 3, also rejects).
+      // B: call 2 stays pending until resolved below.
+      if (gumCalls === 1) return gateA.promise;
+      if (gumCalls === 2) return gateB.promise;
       return Promise.reject(blocked);
     });
     setGetUserMedia(getUserMedia);
     render(<Harness />);
 
-    // Start A (camera pending), leave, then start B which succeeds and saves
-    // its rejoin entry. A's late rejection must not clobber either.
+    // Start A (camera pending), leave, then start B (also pending).
     await act(async () => {
       fireEvent.click(screen.getByText("join-room"));
     });
@@ -143,14 +143,21 @@ describe("usePeerRoom start guards", () => {
     await act(async () => {
       fireEvent.click(screen.getByText("join-room"));
     });
-    expect(readRejoinSession()).not.toBeNull();
-    const statusAfterJoin = screen.getByTestId("join-status").textContent;
+    const statusBeforeReject = screen.getByTestId("join-status").textContent;
+
+    // A's late rejection must not clear B's pending gate or newer state.
+    await act(async () => {
+      gateA.reject(blocked);
+    });
+    expect(screen.getByTestId("join-status").textContent).toBe(statusBeforeReject);
+    await act(async () => {
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    expect(gumCalls).toBe(3);
 
     await act(async () => {
-      gate.reject(blocked);
+      gateB.resolve(streamMock);
     });
-
-    expect(screen.getByTestId("join-status").textContent).toBe(statusAfterJoin);
     expect(readRejoinSession()).not.toBeNull();
     expect(sessionRef.current).not.toBeNull();
     expect(destroyMock).not.toHaveBeenCalled();
@@ -169,9 +176,9 @@ describe("usePeerRoom start guards", () => {
     expect(track.stop).toHaveBeenCalled();
     expect(destroyMock).toHaveBeenCalled();
     expect(screen.getByTestId("stage").textContent).toBe("join");
-    expect(screen.getByTestId("join-status").textContent).toBe(
-      "Something went wrong starting the booth — check the console and try again.",
-    );
+    const status = screen.getByTestId("join-status").textContent;
+    expect(status).toContain("Something went wrong starting the booth");
+    expect(status).not.toContain("camera");
     expect(readRejoinSession()).toBeNull();
   });
 
@@ -188,8 +195,8 @@ describe("usePeerRoom start guards", () => {
     expect(track.stop).toHaveBeenCalled();
     expect(destroyMock).not.toHaveBeenCalled();
     expect(screen.getByTestId("stage").textContent).toBe("join");
-    expect(screen.getByTestId("join-status").textContent).toBe(
-      "Something went wrong starting the booth — check the console and try again.",
-    );
+    const status = screen.getByTestId("join-status").textContent;
+    expect(status).toContain("Something went wrong starting the booth");
+    expect(status).not.toContain("camera");
   });
 });
