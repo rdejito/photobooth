@@ -1,3 +1,5 @@
+import { clearCameraBroadcast } from "./PeerRoomBroadcast.js";
+
 /**
  * Seat reclaim mechanics for a returning guest, split out of
  * `PeerRoomLifecycle.js` so the join path stays focused on admission
@@ -41,4 +43,6 @@ export function seatReturningGuest(session, returningId, newPeerId, cameraEnable
   session.connections.delete(returningId);
   session.deviceIds.delete(returningId);
   session.rejoinTokens?.delete(returningId);
+  session.lastJoinAt?.delete(returningId);
+  clearCameraBroadcast(session, returningId);
 }

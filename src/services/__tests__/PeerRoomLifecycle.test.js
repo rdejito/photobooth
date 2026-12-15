@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleGuestJoin, handlePeerDisconnected } from "../PeerRoomLifecycle.js";
+import { handleGuestJoin, handlePeerDisconnected, removeMemberFromRoom } from "../PeerRoomLifecycle.js";
 import { createConnection, createHostSession } from "./lifecycleTestHelpers.js";
 
 describe("handleGuestJoin", () => {
@@ -177,6 +177,29 @@ describe("handleGuestJoin", () => {
     expect(session.calls.has("guest-1")).toBe(false);
     expect(session.disconnectedPeers.has("guest-1")).toBe(true);
     expect(session.publishParticipants).toHaveBeenCalled();
+  });
+
+  it("ignores a repeat departing while already in the disconnect grace", () => {
+    const session = createHostSession(["host", "guest-1"]);
+
+    handlePeerDisconnected(session, "guest-1");
+    handlePeerDisconnected(session, "guest-1");
+
+    expect(session.publishParticipants).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears pending camera-broadcast state when a member is removed", () => {
+    const session = createHostSession(["host", "guest-1"]);
+    session.removeCall = vi.fn();
+    session.connectMembers = vi.fn();
+    const timer = setTimeout(() => {}, 1000);
+    session.cameraBroadcasts = new Map([
+      ["guest-1", { value: true, at: 0, timer }],
+    ]);
+
+    removeMemberFromRoom(session, "guest-1", vi.fn());
+
+    expect(session.cameraBroadcasts.has("guest-1")).toBe(false);
   });
 
   it("treats a repeat connection from the same peer as a refresh, not a new seat", () => {

@@ -86,6 +86,7 @@ describe("room-level message authorisation", () => {
       members: ["host", "guest-1"],
       connections: new Map(),
       cameraStates: new Map(),
+      publishParticipants: vi.fn(),
       onStatus: vi.fn(),
       onRoomFull: vi.fn(),
       onRoomClosed: vi.fn(),
@@ -144,6 +145,60 @@ describe("room-level message authorisation", () => {
     connection.handlers.data({ type: "photo-chunk", id: "p", index: 0, data: "x" });
 
     expect(session.photoTransfer.receive).not.toHaveBeenCalled();
+  });
+
+  it("ignores an unchanged camera-state announcement", () => {
+    const session = createHostSession();
+    session.members = ["host", "guest-1", "guest-2"];
+    session.cameraStates.set("guest-1", true);
+    session.cameraStates.set("guest-2", true);
+    const announced = createConnection("guest-1");
+    const observer = createConnection("guest-2");
+    attachRoomConnection(session, announced);
+    attachRoomConnection(session, observer);
+
+    announced.handlers.data({ type: "camera-state", enabled: true });
+
+    expect(session.publishParticipants).not.toHaveBeenCalled();
+    expect(observer.send).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "camera-state" }),
+    );
+  });
+
+  it("coalesces rapid camera-state flips into one trailing broadcast", () => {
+    vi.useFakeTimers();
+    try {
+      const session = createHostSession();
+      session.members = ["host", "guest-1", "guest-2"];
+      session.cameraStates.set("guest-1", true);
+      session.cameraStates.set("guest-2", true);
+      const announced = createConnection("guest-1");
+      const observer = createConnection("guest-2");
+      attachRoomConnection(session, announced);
+      attachRoomConnection(session, observer);
+      const cameraStatesSent = () =>
+        observer.send.mock.calls
+          .map(([message]) => message)
+          .filter((message) => message.type === "camera-state");
+
+      announced.handlers.data({ type: "camera-state", enabled: false });
+      expect(cameraStatesSent()).toEqual([
+        { type: "camera-state", peerId: "guest-1", enabled: false },
+      ]);
+
+      vi.advanceTimersByTime(100);
+      announced.handlers.data({ type: "camera-state", enabled: true });
+      expect(session.cameraStates.get("guest-1")).toBe(true);
+      expect(cameraStatesSent()).toHaveLength(1);
+
+      vi.advanceTimersByTime(150);
+      expect(cameraStatesSent()).toEqual([
+        { type: "camera-state", peerId: "guest-1", enabled: false },
+        { type: "camera-state", peerId: "guest-1", enabled: true },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stores and reports the host-issued rejoin token on a guest", () => {

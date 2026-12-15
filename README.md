@@ -258,6 +258,7 @@ photobooth/
 │   │   │   ├── PeerRoomSessionRejoin.test.js
 │   │   │   ├── PhotoClear.test.js
 │   │   │   ├── PhotoTransfer.test.js
+│   │   │   ├── PhotoTransferValidation.test.js
 │   │   │   ├── lifecycleTestHelpers.js
 │   │   │   ├── peerFactory.test.js
 │   │   │   └── sessionTestHelpers.js

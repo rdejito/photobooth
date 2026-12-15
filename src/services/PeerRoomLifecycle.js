@@ -1,5 +1,12 @@
-import { DISCONNECT_GRACE_MS, MAX_PARTICIPANTS } from "../lib/constants.js";
+import {
+  DISCONNECT_GRACE_MS,
+  MAX_PARTICIPANTS,
+  MAX_PEER_STRING_LENGTH,
+} from "../lib/constants.js";
 import { createRejoinToken } from "../lib/rejoin.js";
+import { clearCameraBroadcast } from "./PeerRoomBroadcast.js";
+
+export { destroyRoom } from "./PeerRoomTeardown.js";
 import { findSeatByDeviceId, seatReturningGuest } from "./PeerRoomSeat.js";
 
 /**
@@ -60,6 +67,8 @@ export function markPeerConnected(session, peerId) {
 export function handlePeerDisconnected(session, peerId) {
   if (session.destroyed) return;
   if (peerId === session.peerId || !session.members.includes(peerId)) return;
+  // Already in grace: a duplicate departing/close changes nothing.
+  if (session.disconnectTimers.has(peerId)) return;
   session.photoTransfer?.removePeer?.(peerId);
   // Close the dead call before dropping it: reconnect helpers skip peers still
   // in `calls`, and the close handler ignores a call that is no longer current.
@@ -69,7 +78,6 @@ export function handlePeerDisconnected(session, peerId) {
   session.remoteStreams.delete(peerId);
   session.disconnectedPeers.add(peerId);
   session.publishParticipants();
-  if (session.disconnectTimers.has(peerId)) return;
   const timer = setTimeout(() => {
     session.disconnectTimers.delete(peerId);
     session.disconnectedPeers.delete(peerId);
@@ -92,10 +100,12 @@ export function removeMemberFromRoom(session, peerId, broadcastRoster) {
   session.connections.delete(peerId);
   connection?.close();
   session.cameraStates.delete(peerId);
+  clearCameraBroadcast(session, peerId);
   session.calls.get(peerId)?.close();
   session.removeCall(peerId);
   session.deviceIds.delete(peerId);
   session.rejoinTokens?.delete(peerId);
+  session.lastJoinAt?.delete(peerId);
   if (session.isHost) {
     broadcastRoster(session);
     session.connectMembers();
@@ -119,14 +129,29 @@ export function removeMemberFromRoom(session, peerId, broadcastRoster) {
  */
 export function handleGuestJoin(session, connection, message) {
   const deviceId =
-    typeof message.deviceId === "string" && message.deviceId ? message.deviceId : null;
+    typeof message.deviceId === "string" &&
+    message.deviceId.length <= MAX_PEER_STRING_LENGTH &&
+    message.deviceId
+      ? message.deviceId
+      : null;
   const rejoinToken =
-    typeof message.rejoinToken === "string" && message.rejoinToken
+    typeof message.rejoinToken === "string" &&
+    message.rejoinToken.length <= MAX_PEER_STRING_LENGTH &&
+    message.rejoinToken
       ? message.rejoinToken
       : null;
   const cameraEnabled =
     typeof message.cameraEnabled === "boolean" ? message.cameraEnabled : true;
   const existing = session.members.includes(connection.peer);
+  if (existing) {
+    // A seated peer re-joining more than once a second is duplicate
+    // delivery or churn: ignore it before any refresh/bind work.
+    session.lastJoinAt ??= new Map();
+    const now = Date.now();
+    const lastJoinAt = session.lastJoinAt.get(connection.peer);
+    if (lastJoinAt !== undefined && now - lastJoinAt < 1000) return false;
+    session.lastJoinAt.set(connection.peer, now);
+  }
   // Reclaim any seated peer this device id already owns. Deliberately not gated
   // on the disconnect grace window: on a fast reload the rejoin can beat the
   // host's processing of the old tab's drop, and gating on it would append a
@@ -207,44 +232,4 @@ export function handleGuestJoin(session, connection, message) {
   }
   session.publishParticipants();
   return true;
-}
-
-/**
- * Tears the session down: signals departure, closes every call/connection and
- * stops the local camera. An explicit "Leave booth" sends `leave`; an unload
- * (tab close/reload/navigation) sends `departing` instead, so remote peers
- * show the "Reconnecting…" status on the tile before the roster reflows
- * rather than dropping it instantly.
- *
- * @param {object} session - The session being torn down.
- * @param {object} [options]
- * @param {boolean} [options.unload] - True when tearing down for a page unload.
- */
-export function destroyRoom(session, { unload = false } = {}) {
-  if (session.destroyed) return;
-  session.destroyed = true;
-  clearTimeout(session.joinTimeout);
-  session.joinTimeout = null;
-  for (const timer of session.disconnectTimers.values()) clearTimeout(timer);
-  session.disconnectTimers.clear();
-  session.disconnectedPeers.clear();
-  if (session.isHost) {
-    for (const connection of session.connections.values()) {
-      if (connection.open) connection.send({ type: "room-closed" });
-    }
-  } else {
-    const hostConnection = session.connections.get(session.roomHostId);
-    if (hostConnection?.open) {
-      hostConnection.send(unload ? { type: "departing" } : { type: "leave" });
-    }
-  }
-  for (const call of session.calls.values()) call.close();
-  for (const connection of session.connections.values()) connection.close();
-  session.peer?.destroy();
-  session.stream.getTracks().forEach((track) => track.stop());
-  session.connections.clear();
-  session.calls.clear();
-  session.remoteStreams.clear();
-  session.cameraStates.clear();
-  session.photoTransfer.clear();
 }

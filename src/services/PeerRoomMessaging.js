@@ -1,6 +1,11 @@
-import { MAX_PARTICIPANTS, PHOTO_SHOT_COUNT } from "../lib/constants.js";
 import {
-  broadcastCameraState,
+  MAX_PARTICIPANTS,
+  MAX_PEER_STRING_LENGTH,
+  MAX_ROSTER_PEER_ID_LENGTH,
+  PHOTO_SHOT_COUNT,
+} from "../lib/constants.js";
+import {
+  broadcastCameraStateCoalesced,
   broadcastRoster,
   sendCameraStates,
 } from "./PeerRoomBroadcast.js";
@@ -131,9 +136,14 @@ function handleRoomMessage(session, connection, message) {
   if (message.type === "camera-state") {
     if (typeof message.enabled !== "boolean") return;
     if (session.isHost) {
+      const previous = session.cameraStates.get(connection.peer);
       session.cameraStates.set(connection.peer, message.enabled);
-      session.publishParticipants();
-      broadcastCameraState(session, connection.peer, message.enabled);
+      // Unchanged announcements are no-ops; changes publish immediately but
+      // rebroadcast coalesced so flip spam cannot churn the whole room.
+      if (previous !== message.enabled) {
+        session.publishParticipants();
+        broadcastCameraStateCoalesced(session, connection.peer);
+      }
     } else if (
       connection.peer === session.roomHostId &&
       typeof message.peerId === "string" &&
@@ -150,7 +160,11 @@ function handleRoomMessage(session, connection, message) {
   }
   // Only the host can dismiss a pending preview, and only guests act on it.
   if (message.type === "photo-cleared") {
-    if (!session.isHost && typeof message.captureId === "string") {
+    if (
+      !session.isHost &&
+      typeof message.captureId === "string" &&
+      message.captureId.length <= MAX_PEER_STRING_LENGTH
+    ) {
       session.onPhoto?.({ cleared: true, captureId: message.captureId });
     }
     return;
@@ -201,7 +215,12 @@ export function receiveRoster(session, peerIds) {
   if (
     !Array.isArray(peerIds) ||
     peerIds.length > MAX_PARTICIPANTS ||
-    peerIds.some((peerId) => typeof peerId !== "string") ||
+    peerIds.some(
+      (peerId) =>
+        typeof peerId !== "string" ||
+        peerId.length === 0 ||
+        peerId.length > MAX_ROSTER_PEER_ID_LENGTH,
+    ) ||
     new Set(peerIds).size !== peerIds.length
   ) {
     session.onStatus("Couldn't read the photobooth's participant list.");

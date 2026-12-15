@@ -97,6 +97,19 @@ describe("join failure lifecycle", () => {
     expect(session.joined).toBe(false);
   });
 
+  it.each([
+    ["an overlong peer id", ["self", "p".repeat(129)]],
+    ["an empty peer id", ["self", ""]],
+  ])("rejects a roster carrying %s", (_label, roster) => {
+    const { session, participants } = guestSession();
+
+    session.receiveRoster(roster);
+
+    expect(session.joined).toBe(false);
+    expect(session.onRoomFull).not.toHaveBeenCalled();
+    expect(participants).toEqual([]);
+  });
+
   it("still joins normally when a valid roster arrives first", () => {
     const { session, participants } = guestSession();
 

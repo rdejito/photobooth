@@ -1,6 +1,10 @@
 import { createPeer } from "./peerFactory.js";
 import { roomToPeerId } from "../lib/utils.js";
 import { PhotoTransfer } from "./PhotoTransfer.js";
+import {
+  attachCall as attachMediaCall,
+  attachIncomingCall as attachIncomingMediaCall,
+} from "./PeerRoomCalls.js";
 import { attachRoomConnection, receiveRoster } from "./PeerRoomMessaging.js";
 import {
   broadcastCountdown,
@@ -53,7 +57,11 @@ export class PeerRoomSession {
     this.deviceIds = new Map();
     // Host-only: the credential each guest presents when reclaiming its seat.
     this.rejoinTokens = new Map();
+    // Host-only: last accepted join per seated peer (re-join throttle).
+    this.lastJoinAt = new Map();
     this.cameraStates = new Map();
+    // Host-only: per-peer coalescing state for camera-state rebroadcasts.
+    this.cameraBroadcasts = new Map();
     this.connections = new Map();
     this.calls = new Map();
     this.remoteStreams = new Map();
@@ -136,33 +144,11 @@ export class PeerRoomSession {
   }
 
   attachIncomingCall(call) {
-    if (!this.members.includes(call.peer)) {
-      call.close();
-      return;
-    }
-    this.attachCall(call);
-    call.answer(this.stream);
+    attachIncomingMediaCall(this, call);
   }
 
   attachCall(call) {
-    const existingCall = this.calls.get(call.peer);
-    if (existingCall && existingCall !== call) existingCall.close();
-    this.calls.set(call.peer, call);
-    call.on("stream", (stream) => {
-      if (this.calls.get(call.peer) !== call) return;
-      this.remoteStreams.set(call.peer, stream);
-      this.markPeerConnected(call.peer);
-      this.publishParticipants();
-    });
-    // `close` is the authoritative teardown signal: PeerJS follows every
-    // MediaConnection `error` with `close` (see the IceNegotiator), so treating
-    // the error itself as a disconnect would only risk acting on a transient
-    // negotiation failure. Unhandled `error` events are safe to omit because
-    // PeerJS uses eventemitter3, which does not throw on them.
-    call.on("close", () => {
-      if (this.calls.get(call.peer) !== call) return;
-      this.handlePeerDisconnected(call.peer);
-    });
+    attachMediaCall(this, call);
   }
 
   publishParticipants() {

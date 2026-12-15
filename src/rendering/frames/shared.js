@@ -3,6 +3,7 @@
  * label text/date/event formatting, font loading and a cached offscreen
  * background painter.
  */
+import { MAX_EVENT_NAME_LENGTH } from "../../lib/constants.js";
 
 export function formatFrameDate(date = new Date()) {
   const parsedDate = date instanceof Date ? date : new Date(date);
@@ -19,7 +20,7 @@ export function formatFrameDate(date = new Date()) {
   }
 }
 
-const MAX_EVENT_NAME_LENGTH = 40;
+
 
 /**
  * Normalises the label inputs for a frame. The event name is optional and is

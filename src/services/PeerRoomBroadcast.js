@@ -47,6 +47,45 @@ export function broadcastCameraState(session, peerId, enabled) {
   }
 }
 
+const CAMERA_BROADCAST_INTERVAL_MS = 250;
+
+/**
+ * Broadcasts a member's latest camera state, coalescing rapid flips: at
+ * most one broadcast per peer per interval, with a trailing flush of the
+ * latest value. A member flipping faster than that cannot churn roster
+ * publishes and rebroadcasts across the room.
+ */
+export function broadcastCameraStateCoalesced(session, peerId) {
+  session.cameraBroadcasts ??= new Map();
+  const now = Date.now();
+  const entry = session.cameraBroadcasts.get(peerId);
+  const value = session.cameraStates.get(peerId);
+  if (!entry || now - entry.at >= CAMERA_BROADCAST_INTERVAL_MS) {
+    if (entry?.timer) clearTimeout(entry.timer);
+    session.cameraBroadcasts.set(peerId, { value, at: now, timer: null });
+    broadcastCameraState(session, peerId, value);
+    return;
+  }
+  if (entry.timer) clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => {
+    const current = session.cameraBroadcasts.get(peerId);
+    if (!current) return;
+    current.timer = null;
+    const latest = session.cameraStates.get(peerId);
+    if (latest === current.value) return;
+    current.value = latest;
+    current.at = Date.now();
+    broadcastCameraState(session, peerId, latest);
+  }, CAMERA_BROADCAST_INTERVAL_MS - (now - entry.at));
+}
+
+/** Drops a peer's coalescing state and its pending trailing timer. */
+export function clearCameraBroadcast(session, peerId) {
+  const entry = session.cameraBroadcasts?.get(peerId);
+  if (entry?.timer) clearTimeout(entry.timer);
+  session.cameraBroadcasts?.delete(peerId);
+}
+
 export function sendCameraStates(session, connection) {
   if (!session.isHost || !connection.open) return;
   for (const peerId of session.members) {
