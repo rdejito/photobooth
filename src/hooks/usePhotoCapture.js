@@ -190,6 +190,7 @@ export function usePhotoCapture({
   const cancelCountdown = () => {
     invalidatePendingWork();
     sequenceRef.current.cancel();
+    setPhotoPending(false);
     clearTimeout(flashRef.current);
     setShowFlash(false);
     setCountdown(null);

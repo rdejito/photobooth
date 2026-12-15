@@ -40,6 +40,8 @@ export async function completeCapture(session, shots) {
     // don't reopen the preview or publish to a session that is already gone.
     if (generation !== null && captureGenerationRef.current !== generation) {
       releaseSnapshotCanvases(shots);
+      setPhotoPending(false);
+      sequence.inProgress = false;
       return;
     }
     if (result.error) {
@@ -71,7 +73,11 @@ export async function completeCapture(session, shots) {
       eventName: eventNameRef.current,
     });
   } catch (error) {
-    if (generation !== null && captureGenerationRef.current !== generation) return;
+    if (generation !== null && captureGenerationRef.current !== generation) {
+      setPhotoPending(false);
+      sequence.inProgress = false;
+      return;
+    }
     console.error("Failed to capture photo:", error);
     setPhotoPending(false);
     sequence.inProgress = false;
@@ -155,10 +161,13 @@ export function saveCapturedPhoto(session) {
     broadcastPhoto, frame, layout, eventNameRef, canCustomizePreview,
     photoSavedRef, photoDataUrl, addPhoto, setCanCustomizePreview,
     sourceParticipantsRef, sourceBurstParticipantsRef, captureIdRef,
-    photoRevisionRef,
+    photoRevisionRef, recomposeRequestRef,
   } = session;
 
   if (!canCustomizePreview || photoSavedRef.current || !photoDataUrl) return;
+  // Invalidate an in-flight recomposition so it cannot publish a preview
+  // revision (or overwrite this preview) after the saved final revision.
+  if (recomposeRequestRef) recomposeRequestRef.current += 1;
   addPhoto(photoDataUrl, frame, layout);
   photoRevisionRef.current += 1;
   publishPhotoMessage(broadcastPhoto, {

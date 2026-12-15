@@ -1,19 +1,23 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { readRejoinSession } from "../../lib/rejoin.js";
 
-const { destroyMock, streamMock, sessionRef } = vi.hoisted(() => ({
+const { destroyMock, streamMock, sessionRef, sessionBehavior } = vi.hoisted(() => ({
   destroyMock: vi.fn(),
   streamMock: { getTracks: () => [] },
   sessionRef: { current: null },
+  sessionBehavior: { throwOnConstruct: false, throwOnJoin: false },
 }));
 
 vi.mock("../../services/PeerRoomSession.js", () => ({
   PeerRoomSession: class {
     constructor(options) {
+      if (sessionBehavior.throwOnConstruct) throw new Error("session construction failed");
       this.options = options;
       this.isHost = false;
       this.startHost = vi.fn();
-      this.join = vi.fn();
+      this.join = vi.fn(() => {
+        if (sessionBehavior.throwOnJoin) throw new Error("join failed");
+      });
       this.destroy = destroyMock;
       sessionRef.current = this;
     }
@@ -29,18 +33,42 @@ function Harness() {
       <button type="button" onClick={() => room.joinRoom("WXYZ")}>
         join-room
       </button>
+      <button type="button" onClick={() => room.createRoom("", () => {})}>
+        create-room
+      </button>
       <button type="button" onClick={() => room.leaveRoom()}>
         leave-room
       </button>
       <span data-testid="room-code">{room.roomCode}</span>
+      <span data-testid="join-status">{room.joinStatus}</span>
+      <span data-testid="stage">{room.stage}</span>
     </>
   );
+}
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((next, fail) => {
+    resolve = next;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+function setGetUserMedia(getUserMedia) {
+  Object.defineProperty(window.navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia },
+  });
 }
 
 beforeEach(() => {
   localStorage.clear();
   destroyMock.mockClear();
   sessionRef.current = null;
+  sessionBehavior.throwOnConstruct = false;
+  sessionBehavior.throwOnJoin = false;
   Object.defineProperty(window.navigator, "mediaDevices", {
     configurable: true,
     value: { getUserMedia: vi.fn().mockResolvedValue(streamMock) },

@@ -202,6 +202,8 @@ describe("saveCapturedPhoto", () => {
     });
     expect(session.photoSavedRef.current).toBe(true);
     expect(session.setCanCustomizePreview).toHaveBeenCalledWith(false);
+    // Saving invalidates any in-flight recomposition.
+    expect(session.recomposeRequestRef.current).toBe(1);
   });
 
   it("does not add or broadcast a photo before the host can customize", () => {

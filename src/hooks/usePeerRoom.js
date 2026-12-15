@@ -8,37 +8,7 @@ import {
   saveRejoinSession,
 } from "../lib/rejoin.js";
 import { ENTER_ROOM_CODE_MESSAGE } from "../lib/constants.js";
-
-const getCameraPermissionMessage = (error) => {
-  if (!error) return "We couldn’t access your camera or microphone. Please allow camera access in your browser and try again.";
-
-  switch (error.name) {
-    case "NotAllowedError":
-      return "Camera access was blocked. Please allow the camera and microphone in your browser, then try again.";
-    case "NotFoundError":
-      return "No camera or microphone was detected. Connect a device or check your browser settings, then try again.";
-    case "NotReadableError":
-      return "Your camera is already in use by another app. Close it and try again.";
-    case "OverconstrainedError":
-      return "Your device does not support the required camera settings. Try a different device or browser.";
-    default:
-      return "We couldn’t access your camera or microphone. Please make sure you’re on a secure connection and your browser has permission to use your camera.";
-  }
-};
-
-/**
- * Requests a front-facing, 4:3-ish camera plus the mic, retrying video-only if
- * the mic is unavailable. A blocked camera fails both and shows the usual
- * permission message.
- */
-async function requestBoothStream() {
-  const video = { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 960 } };
-  try {
-    return await navigator.mediaDevices.getUserMedia({ video, audio: true });
-  } catch {
-    return navigator.mediaDevices.getUserMedia({ video, audio: false });
-  }
-}
+import { getCameraPermissionMessage, requestBoothStream } from "./boothCamera.js";
 
 export function usePeerRoom({ onPhoto, onCountdown }) {
   const [stage, setStage] = useState("join");
@@ -50,15 +20,21 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [roomCode, setRoomCode] = useState("");
   const sessionRef = useRef(null);
-  const pendingRef = useRef(false);
+  // The in-flight start ({ requestId, role, room }), or null. Gates duplicate
+  // submits of the same attempt while allowing a deliberate different-room
+  // join to supersede; only the owning request may clear it (a superseded
+  // attempt settling late must not clear a newer attempt's flag).
+  const pendingRef = useRef(null);
   const requestIdRef = useRef(0);
   const unmountedRef = useRef(false);
 
   const startSession = async (role, room, deviceId = null, rejoinToken = null) => {
     const requestId = ++requestIdRef.current;
-    pendingRef.current = true;
+    pendingRef.current = { requestId, role, room };
+    let stream = null;
+    let session = null;
     try {
-      const stream = await requestBoothStream();
+      stream = await requestBoothStream();
       if (unmountedRef.current || requestId !== requestIdRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
@@ -68,7 +44,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
         sessionRef.current = null;
       }
       if (role === "guest") saveRejoinSession(room, deviceId, rejoinToken);
-      const session = new PeerRoomSession({
+      session = new PeerRoomSession({
         stream,
         deviceId,
         rejoinToken,
@@ -122,15 +98,36 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
       else session.join(room);
     } catch (error) {
       console.error(`Could not ${role === "host" ? "create" : "join"} room:`, error);
-      setJoinStatus(getCameraPermissionMessage(error));
+      // Tear down whatever this attempt acquired — current or superseded —
+      // so a throw after camera access never leaks tracks or leaves a
+      // half-started session registered. destroy() also stops tracks;
+      // stopping again is harmless.
+      if (session) {
+        if (sessionRef.current === session) sessionRef.current = null;
+        try {
+          session.destroy();
+        } catch {
+          // Best effort: tracks are stopped directly below.
+        }
+      }
+      if (stream) stream.getTracks().forEach((track) => track.stop());
+      // A superseded/unmounted attempt must not overwrite newer state.
+      if (unmountedRef.current || requestId !== requestIdRef.current) return;
+      setJoinStatus(
+        stream
+          ? "Something went wrong starting the booth — check the console and try again."
+          : getCameraPermissionMessage(error),
+      );
+      setStage("join");
       // No camera means no booth: don't auto-join a room never entered later.
       if (role === "guest") clearRejoinSession();
     } finally {
-      pendingRef.current = false;
+      if (pendingRef.current?.requestId === requestId) pendingRef.current = null;
     }
   };
 
   const createRoom = (roomInput, setRoomInput) => {
+    if (pendingRef.current?.role === "host") return;
     const room = normalizeRoomCode(roomInput) ||
       normalizeRoomCode(Math.random().toString(36).slice(2, 7));
     setRoomInput(room);
@@ -145,6 +142,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
       setJoinStatus(ENTER_ROOM_CODE_MESSAGE);
       return;
     }
+    if (pendingRef.current?.role === "guest" && pendingRef.current.room === room) return;
     // Reuse this device's rejoin id, but persist only after camera access
     // succeeds. A token is room-scoped, so a different code starts with none.
     const saved = readRejoinSession();
@@ -158,6 +156,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
 
   const leaveRoom = () => {
     requestIdRef.current += 1;
+    pendingRef.current = null;
     clearRejoinSession();
     setRoomCode("");
     sessionRef.current?.destroy();
@@ -204,6 +203,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
     unmountedRef.current = false;
     const teardown = (options) => {
       requestIdRef.current += 1;
+      pendingRef.current = null;
       sessionRef.current?.destroy(options);
       sessionRef.current = null;
     };
