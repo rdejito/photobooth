@@ -30,6 +30,10 @@ export function attachCall(session, call) {
   // PeerJS uses eventemitter3, which does not throw on them.
   call.on("close", () => {
     if (session.calls.get(call.peer) !== call) return;
+    // Drop the closed entry here: during disconnect grace the disconnect
+    // handler returns early, and a stale entry would make later reconnect
+    // attempts skip this peer as if a call were still live.
+    session.calls.delete(call.peer);
     session.handlePeerDisconnected(call.peer);
   });
 }
