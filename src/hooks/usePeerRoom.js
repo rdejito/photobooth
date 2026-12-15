@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PeerRoomSession } from "../services/PeerRoomSession.js";
 import {
   clearRejoinSession,
@@ -8,37 +8,8 @@ import {
   saveRejoinSession,
 } from "../lib/rejoin.js";
 import { ENTER_ROOM_CODE_MESSAGE } from "../lib/constants.js";
-
-const getCameraPermissionMessage = (error) => {
-  if (!error) return "We couldn’t access your camera or microphone. Please allow camera access in your browser and try again.";
-
-  switch (error.name) {
-    case "NotAllowedError":
-      return "Camera access was blocked. Please allow the camera and microphone in your browser, then try again.";
-    case "NotFoundError":
-      return "No camera or microphone was detected. Connect a device or check your browser settings, then try again.";
-    case "NotReadableError":
-      return "Your camera is already in use by another app. Close it and try again.";
-    case "OverconstrainedError":
-      return "Your device does not support the required camera settings. Try a different device or browser.";
-    default:
-      return "We couldn’t access your camera or microphone. Please make sure you’re on a secure connection and your browser has permission to use your camera.";
-  }
-};
-
-/**
- * Requests a front-facing, 4:3-ish camera plus the mic, retrying video-only if
- * the mic is unavailable. A blocked camera fails both and shows the usual
- * permission message.
- */
-async function requestBoothStream() {
-  const video = { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 960 } };
-  try {
-    return await navigator.mediaDevices.getUserMedia({ video, audio: true });
-  } catch {
-    return navigator.mediaDevices.getUserMedia({ video, audio: false });
-  }
-}
+import { getCameraPermissionMessage, requestBoothStream } from "./boothCamera.js";
+import { useRoomLifecycleEffects } from "./useRoomLifecycleEffects.js";
 
 export function usePeerRoom({ onPhoto, onCountdown }) {
   const [stage, setStage] = useState("join");
@@ -50,15 +21,21 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [roomCode, setRoomCode] = useState("");
   const sessionRef = useRef(null);
-  const pendingRef = useRef(false);
+  // The in-flight start ({ requestId, role, room }), or null. Gates duplicate
+  // submits of the same attempt while allowing a deliberate different-room
+  // join to supersede; only the owning request may clear it (a superseded
+  // attempt settling late must not clear a newer attempt's flag).
+  const pendingRef = useRef(null);
   const requestIdRef = useRef(0);
   const unmountedRef = useRef(false);
 
-  const startSession = async (role, room, deviceId = null, rejoinToken = null) => {
+  const startSession = async (role, room, deviceId = null, rejoinToken = null, generatedRoom = false) => {
     const requestId = ++requestIdRef.current;
-    pendingRef.current = true;
+    pendingRef.current = { requestId, role, room, generatedRoom };
+    let stream = null;
+    let session = null;
     try {
-      const stream = await requestBoothStream();
+      stream = await requestBoothStream();
       if (unmountedRef.current || requestId !== requestIdRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
@@ -68,7 +45,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
         sessionRef.current = null;
       }
       if (role === "guest") saveRejoinSession(room, deviceId, rejoinToken);
-      const session = new PeerRoomSession({
+      session = new PeerRoomSession({
         stream,
         deviceId,
         rejoinToken,
@@ -122,21 +99,56 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
       else session.join(room);
     } catch (error) {
       console.error(`Could not ${role === "host" ? "create" : "join"} room:`, error);
-      setJoinStatus(getCameraPermissionMessage(error));
+      // Tear down whatever this attempt acquired — current or superseded —
+      // so a throw after camera access never leaks tracks or leaves a
+      // half-started session registered. destroy() also stops tracks;
+      // stopping again is harmless.
+      if (session) {
+        if (sessionRef.current === session) sessionRef.current = null;
+        try {
+          session.destroy();
+        } catch {
+          // Best effort: tracks are stopped directly below.
+        }
+      }
+      if (stream) stream.getTracks().forEach((track) => track.stop());
+      // A superseded/unmounted attempt must not overwrite newer state.
+      if (unmountedRef.current || requestId !== requestIdRef.current) return;
+      setJoinStatus(
+        stream
+          ? "Something went wrong starting the booth — check the console and try again."
+          : getCameraPermissionMessage(error),
+      );
+      setStage("join");
       // No camera means no booth: don't auto-join a room never entered later.
       if (role === "guest") clearRejoinSession();
     } finally {
-      pendingRef.current = false;
+      if (pendingRef.current?.requestId === requestId) pendingRef.current = null;
     }
   };
 
   const createRoom = (roomInput, setRoomInput) => {
-    const room = normalizeRoomCode(roomInput) ||
+    const typedRoom = normalizeRoomCode(roomInput);
+    const room = typedRoom ||
       normalizeRoomCode(Math.random().toString(36).slice(2, 7));
+    // Duplicate submits are ignored while a create is pending: the same
+    // code, or another empty submit after an empty one. A different typed
+    // code — or generating after a typed attempt — deliberately supersedes.
+    if (
+      pendingRef.current?.role === "host" &&
+      (pendingRef.current.room === room ||
+        (!typedRoom && pendingRef.current.generatedRoom))
+    ) {
+      return;
+    }
+    // Choosing to host retires any saved guest recovery record (e.g. from a
+    // superseded auto-rejoin) before the camera request, so even a failed
+    // camera attempt cannot leave a reload to silently rejoin that room.
+    clearRejoinSession();
     setRoomInput(room);
     setRoomCode(room);
     setCallStatus(`Opening photobooth "${room}"...`);
-    startSession("host", room);
+    startSession("host", room, null, null, !typedRoom);
   };
 
   const joinRoom = (roomInput, { rejoin = false } = {}) => {
@@ -145,6 +157,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
       setJoinStatus(ENTER_ROOM_CODE_MESSAGE);
       return;
     }
+    if (pendingRef.current?.role === "guest" && pendingRef.current.room === room) return;
     // Reuse this device's rejoin id, but persist only after camera access
     // succeeds. A token is room-scoped, so a different code starts with none.
     const saved = readRejoinSession();
@@ -158,6 +171,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
 
   const leaveRoom = () => {
     requestIdRef.current += 1;
+    pendingRef.current = null;
     clearRejoinSession();
     setRoomCode("");
     sessionRef.current?.destroy();
@@ -182,42 +196,14 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
     setCameraEnabled(nextEnabled);
   };
 
-  // Restore the last room on load so a refresh or accidental tab close returns
-  // the guest to the same booth without re-typing the code. Room codes left by
-  // an explicit leave or a closed room are already cleared, so only a genuine
-  // disconnect reaches here.
-  useEffect(() => {
-    const saved = readRejoinSession();
-    if (!saved?.room) return;
-    setJoinStatus("Reconnecting to your booth…");
-    joinRoom(saved.room, { rejoin: true });
-    // Run once on mount; joinRoom only reads refs and stable state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Release the camera and signal departure both when the component unmounts
-  // and when the browser unloads the page (tab close, reload, navigation).
-  // `pagehide` is skipped when the page is entering the back/forward cache,
-  // since such a page can resume with its session intact. The unload teardown
-  // also stops the local tracks so the camera light goes out immediately.
-  useEffect(() => {
-    unmountedRef.current = false;
-    const teardown = (options) => {
-      requestIdRef.current += 1;
-      sessionRef.current?.destroy(options);
-      sessionRef.current = null;
-    };
-    const handlePageHide = (event) => {
-      if (event.persisted) return;
-      teardown({ unload: true });
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    return () => {
-      unmountedRef.current = true;
-      window.removeEventListener("pagehide", handlePageHide);
-      teardown();
-    };
-  }, []);
+  useRoomLifecycleEffects({
+    sessionRef,
+    requestIdRef,
+    pendingRef,
+    unmountedRef,
+    joinRoom,
+    setJoinStatus,
+  });
 
   return {
     stage,

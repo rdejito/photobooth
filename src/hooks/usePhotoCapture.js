@@ -190,6 +190,7 @@ export function usePhotoCapture({
   const cancelCountdown = () => {
     invalidatePendingWork();
     sequenceRef.current.cancel();
+    setPhotoPending(false);
     clearTimeout(flashRef.current);
     setShowFlash(false);
     setCountdown(null);
@@ -223,6 +224,8 @@ export function usePhotoCapture({
 
   const hidePreview = () => {
     invalidatePendingWork();
+    // A compose still in flight no longer owns the burst flag.
+    sequenceRef.current.inProgress = false;
     // An unsaved preview is mirrored on guests; a saved photo stays on their
     // screens so they can still download it.
     const dismissedCaptureId = photoSavedRef.current

@@ -155,11 +155,15 @@ photobooth/
 │   │   ├── __tests__/
 │   │   │   ├── useCameraTileSizing.test.jsx
 │   │   │   ├── usePeerRoom.test.jsx
+│   │   │   ├── usePeerRoomCreateGate.test.jsx
 │   │   │   ├── usePeerRoomGuards.test.jsx
 │   │   │   ├── usePeerRoomRejoin.test.jsx
+│   │   │   ├── usePeerRoomStartGuards.test.jsx
 │   │   │   ├── usePhotoCapture.test.jsx
+│   │   │   ├── usePhotoCaptureCancel.test.jsx
 │   │   │   ├── usePhotoCapturePreview.test.jsx
-│   │   │   └── usePhotoGallery.test.js
+│   │   │   ├── usePhotoGallery.test.js
+│   │   │   └── peerRoomFixture.jsx
 │   │   ├── capture/
 │   │   │   ├── __tests__/
 │   │   │   │   ├── captureSequence.test.js
@@ -173,8 +177,10 @@ photobooth/
 │   │   │   ├── peerInbox.js
 │   │   │   ├── photoComposer.js
 │   │   │   └── previewPublisher.js
+│   │   ├── boothCamera.js
 │   │   ├── useCameraTileSizing.js
 │   │   ├── usePeerRoom.js
+│   │   ├── useRoomLifecycleEffects.js
 │   │   ├── usePhotoCapture.js
 │   │   └── usePhotoGallery.js
 │   ├── lib/
