@@ -34,7 +34,11 @@ export const FRAME_IDS = FRAMES.map(({ key }) => key);
  * and the rendered photo must use the same value.
  */
 export function frameBorderWidth(frameKey) {
-  return FRAMES.find(({ key }) => key === frameKey)?.borderWidth ?? 0;
+  const frame = FRAMES.find(({ key }) => key === frameKey);
+  if (!frame || !Number.isFinite(frame.borderWidth) || frame.borderWidth <= 0) {
+    throw new Error(`Unknown frame "${frameKey}".`);
+  }
+  return frame.borderWidth;
 }
 
 // A photobooth session captures this many posed shots, each after its own

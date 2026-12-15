@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -18,7 +17,7 @@ const DESK_BOTTOM = "#cfc0b2";
 const CARD = "#fffdf8";
 
 export function renderPolaroid(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width, height } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -79,7 +78,7 @@ export function renderPolaroid(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#f5eee3",
-      borderWidth: frameBorderWidth("polaroid"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       borderRadius: 4,
       placeholderFill: "#e8ddcc",
       placeholderInk: "#a58d79",

@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -35,7 +34,7 @@ function drawPixelRail(context, x, y, width, height) {
 }
 
 export function renderArcade(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width, height } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -94,7 +93,7 @@ export function renderArcade(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: CYAN,
-      borderWidth: frameBorderWidth("arcade"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       borderRadius: 4,
       placeholderFill: "#121a3f",
       placeholderInk: "#38d0c0",

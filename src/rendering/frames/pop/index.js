@@ -7,7 +7,6 @@
  * modules; this entry point lays out the frame.
  */
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -27,7 +26,7 @@ import { drawAssignments, drawTitle } from "./copy.js";
 
 export function renderPopTheme(themeKey, canvas, context, participants, options = {}) {
   const palette = POP_PALETTES[themeKey] || POP_PALETTES.pop;
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width, height } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -95,7 +94,7 @@ export function renderPopTheme(themeKey, canvas, context, participants, options 
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: palette.slotBorder,
-      borderWidth: frameBorderWidth(themeKey),
+      borderWidth: options.borderWidth ?? frameBorderWidth(themeKey),
       placeholderFill: "#d9dbe0",
       placeholderInk: "#8b919c",
       labelColor: "#6d7380",

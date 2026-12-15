@@ -9,7 +9,8 @@ import { renderDarkVictorian } from "./frames/darkVictorian.js";
 import { renderSteampunk } from "./frames/steampunk.js";
 import { renderCyberpunk } from "./frames/cyberpunk.js";
 import { composeGroupShot } from "./canvas.js";
-import { FRAME_IDS, PHOTO_SHOT_COUNT } from "../lib/constants.js";
+import { getDesignUnits } from "./frames/units.js";
+import { PHOTO_SHOT_COUNT, frameBorderWidth } from "../lib/constants.js";
 
 /**
  * Frame registry: frame id -> renderer. Each renderer receives
@@ -35,7 +36,10 @@ export const FRAME_RENDERERS = {
 };
 
 export function getFrameRenderer(frameKey) {
-  return FRAME_RENDERERS[frameKey] || renderNone;
+  if (!Object.hasOwn(FRAME_RENDERERS, frameKey)) {
+    throw new Error(`Unknown frame "${frameKey}".`);
+  }
+  return FRAME_RENDERERS[frameKey];
 }
 
 /**
@@ -44,7 +48,19 @@ export function getFrameRenderer(frameKey) {
  * shared with picker thumbnails, which downscale the result themselves.
  */
 export function drawFrame(canvas, context, participants, frame, layout, frameOptions = {}) {
-  getFrameRenderer(frame)(canvas, context, participants, { ...frameOptions, layout });
+  getDesignUnits(layout);
+  const { groupShots } = frameOptions;
+  if (groupShots !== undefined && groupShots?.length !== PHOTO_SHOT_COUNT) {
+    throw new Error(
+      `Expected exactly ${PHOTO_SHOT_COUNT} group-shot canvases, got ${groupShots?.length}.`,
+    );
+  }
+  getFrameRenderer(frame)(canvas, context, participants, {
+    ...frameOptions,
+    layout,
+    frameKey: frame,
+    borderWidth: frameBorderWidth(frame),
+  });
 }
 
 /**
@@ -118,19 +134,17 @@ function drawLayout({ context, canvas, baseCanvas, layout }) {
   });
 }
 
-const JPEG_FRAMES = new Set(FRAME_IDS);
-
 /** Drops a canvas's backing store so a large composed image can be reclaimed. */
 function releaseCanvas(canvas) {
   canvas.width = 0;
   canvas.height = 0;
 }
 
-function encodeCanvas(canvas, frameKey) {
+function encodeCanvas(canvas) {
   // The frames ship large, dense artwork; JPEG keeps them inside
-  // PhotoTransfer's 4 MB limit and the localStorage gallery budget.
-  if (JPEG_FRAMES.has(frameKey)) return canvas.toDataURL("image/jpeg", 0.88);
-  return canvas.toDataURL("image/png");
+  // PhotoTransfer's 4 MB limit and the localStorage gallery budget. Every
+  // registered frame encodes as JPEG — unknown frames throw before encoding.
+  return canvas.toDataURL("image/jpeg", 0.88);
 }
 
 export function renderPhoto({
@@ -142,8 +156,8 @@ export function renderPhoto({
   layout = "single-horizontal",
   frameOptions = {},
 }) {
-  const renderer = getFrameRenderer(frame);
-  const options = { ...frameOptions, layout };
+  getDesignUnits(layout);
+  getFrameRenderer(frame);
 
   if (burstShots) {
     if (burstShots.length !== PHOTO_SHOT_COUNT) {
@@ -156,7 +170,7 @@ export function renderPhoto({
     );
     try {
       drawFrame(canvas, context, [], frame, layout, { ...frameOptions, groupShots });
-      return encodeCanvas(canvas, frame);
+      return encodeCanvas(canvas);
     } finally {
       groupShots.forEach(releaseCanvas);
     }
@@ -168,9 +182,9 @@ export function renderPhoto({
     throw new Error("Canvas rendering context is unavailable.");
   }
 
-  renderer(baseCanvas, baseContext, participants, options);
+  drawFrame(baseCanvas, baseContext, participants, frame, layout, frameOptions);
   canvas.width = baseCanvas.width;
   canvas.height = baseCanvas.height;
   drawLayout({ context, canvas, baseCanvas, layout });
-  return encodeCanvas(canvas, frame);
+  return encodeCanvas(canvas);
 }

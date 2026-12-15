@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -123,7 +122,7 @@ function drawGauge(context, x, y) {
 }
 
 export function renderSteampunk(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width: designWidth, height: designHeight } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -175,7 +174,7 @@ export function renderSteampunk(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#3A2417",
-      borderWidth: frameBorderWidth("steampunk"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       placeholderFill: "#402C1E",
       placeholderInk: "#B79B5B",
       labelColor: TEXT,

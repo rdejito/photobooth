@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -134,7 +133,7 @@ function drawWaxSeal(context, x, y) {
 }
 
 export function renderDarkVictorian(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width: designWidth, height: designHeight } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -178,7 +177,7 @@ export function renderDarkVictorian(canvas, context, participants, options = {})
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#3B2A31",
-      borderWidth: frameBorderWidth("darkVictorian"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       placeholderFill: "#2A2130",
       placeholderInk: "#8C7F6A",
       labelColor: TEXT,

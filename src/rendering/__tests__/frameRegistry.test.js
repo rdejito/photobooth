@@ -1,7 +1,8 @@
-import { FRAMES } from "../../lib/constants.js";
-import { FRAME_RENDERERS, renderPhoto } from "../PhotoRenderer.js";
+import { FRAMES, FRAME_GROUPS, LAYOUTS, frameBorderWidth } from "../../lib/constants.js";
+import { FRAME_RENDERERS, getFrameRenderer, renderPhoto } from "../PhotoRenderer.js";
+import { DESIGN_LAYOUT_KEYS, DESIGN_UNITS } from "../frames/units/designUnits.js";
 
-const LAYOUTS = ["single-horizontal", "single-vertical", "grid-2x2"];
+const LAYOUT_KEYS = LAYOUTS.map(({ key }) => key);
 
 /**
  * Canvas stub covering every 2D API the frame renderers touch, including
@@ -81,18 +82,65 @@ describe("frame registry", () => {
   });
 
   it("maps every frame id in FRAMES to a renderer", () => {
-    FRAMES.forEach(({ key }) => {
-      expect(typeof FRAME_RENDERERS[key]).toBe("function");
-    });
+    const missing = FRAMES.filter(({ key }) => typeof FRAME_RENDERERS[key] !== "function");
+    expect(missing.map(({ key }) => key)).toEqual([]);
   });
 
-  it("registers a renderer for every frame id", () => {
-    const missing = FRAMES.filter(({ key }) => !FRAME_RENDERERS[key]);
-    expect(missing).toEqual([]);
+  it("registers no renderer without a matching frame id", () => {
+    const frameKeys = FRAMES.map(({ key }) => key).sort();
+    expect(Object.keys(FRAME_RENDERERS).sort()).toEqual(frameKeys);
+  });
+
+  it("has no duplicate frame, group, or layout keys", () => {
+    const keysOf = (entries) => entries.map(({ key }) => key);
+    for (const keys of [keysOf(FRAMES), keysOf(FRAME_GROUPS), keysOf(LAYOUTS)]) {
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+
+  it("assigns every frame a known group and a positive border width", () => {
+    const groupKeys = new Set(FRAME_GROUPS.map(({ key }) => key));
+    for (const { key, group, borderWidth } of FRAMES) {
+      expect(groupKeys.has(group), `frame "${key}" group`).toBe(true);
+      expect(Number.isFinite(borderWidth) && borderWidth > 0, `frame "${key}" borderWidth`).toBe(true);
+      expect(frameBorderWidth(key)).toBe(borderWidth);
+    }
+  });
+
+  it("throws for a border width lookup of an unknown frame", () => {
+    expect(() => frameBorderWidth("does-not-exist")).toThrow('Unknown frame "does-not-exist".');
+  });
+
+  it.each(["toString", "constructor", "__proto__"])(
+    "throws for the inherited frame key %s instead of reading Object.prototype",
+    (frameKey) => {
+      expect(() => getFrameRenderer(frameKey)).toThrow(`Unknown frame "${frameKey}".`);
+    },
+  );
+
+  it.each([undefined, 0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws for a registered frame with an invalid border width (%s)",
+    (borderWidth) => {
+      const classic = FRAMES.find(({ key }) => key === "classic");
+      const original = classic.borderWidth;
+      try {
+        if (borderWidth === undefined) delete classic.borderWidth;
+        else classic.borderWidth = borderWidth;
+        expect(() => frameBorderWidth("classic")).toThrow('Unknown frame "classic".');
+      } finally {
+        classic.borderWidth = original;
+      }
+      expect(frameBorderWidth("classic")).toBe(7);
+    },
+  );
+
+  it("matches LAYOUTS to the design-unit layouts", () => {
+    expect([...LAYOUT_KEYS].sort()).toEqual(Object.keys(DESIGN_UNITS).sort());
+    expect([...DESIGN_LAYOUT_KEYS].sort()).toEqual(Object.keys(DESIGN_UNITS).sort());
   });
 
   describe.each(FRAMES.map(({ key }) => key))("frame: %s", (frameKey) => {
-    it.each(LAYOUTS)("renders the %s layout without throwing", (layout) => {
+    it.each(LAYOUT_KEYS)("renders the %s layout without throwing", (layout) => {
       const canvas = createCanvas();
       const context = createContext();
 
@@ -111,7 +159,7 @@ describe("frame registry", () => {
       expect(canvas.height).toBeGreaterThan(0);
     });
 
-    it.each(LAYOUTS)("renders the %s layout with photos", (layout) => {
+    it.each(LAYOUT_KEYS)("renders the %s layout with photos", (layout) => {
       const canvas = createCanvas();
       const context = createContext();
       const participants = Array.from({ length: 4 }, (_, index) => ({
@@ -152,13 +200,13 @@ describe("frame registry", () => {
     });
   });
 
-  it("falls back to the None renderer for an unknown frame id", () => {
+  it("throws for an unknown frame id instead of silently rendering as None", () => {
     const canvas = createCanvas();
     const context = createContext();
 
     expect(() =>
       renderPhoto({ canvas, context, participants: [], frame: "does-not-exist" }),
-    ).not.toThrow();
+    ).toThrow('Unknown frame "does-not-exist".');
   });
 
   it("fills each slot with a composed group shot for layout frames in a burst", () => {

@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -46,7 +45,7 @@ function drawRail(context, x, y, width, height) {
 }
 
 export function renderClassic(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width, height } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -95,7 +94,7 @@ export function renderClassic(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#fffdf8",
-      borderWidth: frameBorderWidth("classic"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       borderRadius: 6,
       placeholderFill: "#efe3d2",
       placeholderInk: "#b0896e",

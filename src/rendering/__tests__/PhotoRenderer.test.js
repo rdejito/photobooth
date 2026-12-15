@@ -1,4 +1,4 @@
-import { renderPhoto } from "../PhotoRenderer.js";
+import { FRAME_RENDERERS, drawFrame, renderPhoto } from "../PhotoRenderer.js";
 
 function createContext() {
   return {
@@ -80,7 +80,7 @@ describe("renderPhoto burst composition", () => {
     }
   });
 
-  it("uses the horizontal design units for an unsupported layout key", () => {
+  it("throws for an unsupported layout key instead of silently using horizontal", () => {
     const shots = Array.from({ length: 4 }, (_, index) => [{
       video: { width: 320, height: 240, shot: index + 1 },
       label: "Group",
@@ -88,17 +88,48 @@ describe("renderPhoto burst composition", () => {
     const canvas = { width: 0, height: 0, toDataURL: vi.fn(() => "composite") };
     const context = createContext();
 
-    renderPhoto({
-      canvas,
-      context,
-      participants: [],
-      burstShots: shots,
-      frame: "none",
-      layout: "unsupported",
-    });
+    expect(() =>
+      renderPhoto({
+        canvas,
+        context,
+        participants: [],
+        burstShots: shots,
+        frame: "none",
+        layout: "unsupported",
+      }),
+    ).toThrow('Unknown layout "unsupported".');
+  });
 
-    expect(canvas).toMatchObject({ width: 1280, height: 360 });
-    expect(context.drawImage).toHaveBeenCalledTimes(4);
+  it("throws when fewer than four group-shot cells are supplied", () => {
+    const canvas = { width: 0, height: 0, getContext: createContext };
+    const cell = { width: 10, height: 10, getContext: createContext };
+
+    expect(() =>
+      drawFrame(canvas, createContext(), [], "none", "grid-2x2", { groupShots: [cell] }),
+    ).toThrow("Expected exactly 4 group-shot canvases, got 1.");
+  });
+
+  it("passes the frame key and its border width to the renderer", () => {
+    const renderer = vi.fn((canvas) => {
+      canvas.width = 720;
+      canvas.height = 696;
+    });
+    const original = FRAME_RENDERERS.classic;
+    FRAME_RENDERERS.classic = renderer;
+    const canvas = { width: 0, height: 0, toDataURL: vi.fn(() => "composite") };
+
+    try {
+      renderPhoto({ canvas, context: createContext(), participants: [], frame: "classic", layout: "grid-2x2" });
+    } finally {
+      FRAME_RENDERERS.classic = original;
+    }
+
+    expect(renderer).toHaveBeenCalledTimes(1);
+    expect(renderer.mock.calls[0][3]).toMatchObject({
+      frameKey: "classic",
+      borderWidth: 7,
+      layout: "grid-2x2",
+    });
   });
 
   it("rejects fewer than four captured shots", () => {
@@ -140,6 +171,12 @@ describe("renderPhoto non-burst layouts", () => {
 
     return { canvas, context };
   }
+
+  it("encodes the composed photo as JPEG", () => {
+    const { canvas } = renderStandalone("single-horizontal");
+
+    expect(canvas.toDataURL).toHaveBeenCalledWith("image/jpeg", 0.88);
+  });
 
   it("aspect-fits a single-vertical render instead of stretching it", () => {
     const { canvas, context } = renderStandalone("single-vertical");

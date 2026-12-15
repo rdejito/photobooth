@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -129,7 +128,7 @@ function drawSmileTag(context, x, y) {
 }
 
 export function renderCyberpunk(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width: designWidth, height: designHeight } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -170,7 +169,7 @@ export function renderCyberpunk(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#0E1630",
-      borderWidth: frameBorderWidth("cyberpunk"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       placeholderFill: "#101A2E",
       placeholderInk: CYAN,
       labelColor: "rgba(0,240,255,0.75)",
