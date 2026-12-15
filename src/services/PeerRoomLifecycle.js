@@ -1,5 +1,6 @@
 import { DISCONNECT_GRACE_MS, MAX_PARTICIPANTS } from "../lib/constants.js";
 import { createRejoinToken } from "../lib/rejoin.js";
+import { findSeatByDeviceId, seatReturningGuest } from "./PeerRoomSeat.js";
 
 /**
  * Presence and teardown helpers for a `PeerRoomSession` (split out so the
@@ -102,53 +103,17 @@ export function removeMemberFromRoom(session, peerId, broadcastRoster) {
 }
 
 /**
- * Finds the still-seated peer that a rejoin id belongs to, if any. Matching is
- * scoped to `members` so a stale id left over after a removal cannot resurrect.
- */
-function findSeatByDeviceId(session, deviceId) {
-  for (const [peerId, id] of session.deviceIds) {
-    if (id === deviceId && session.members.includes(peerId)) return peerId;
-  }
-  return null;
-}
-
-/**
- * Hands a returning guest's old seat to its new peer id. The roster slot is
- * carried over (so the tile resumes in place instead of the roster dipping and
- * reflowing) and the pending disconnect removal is cancelled. The camera state
- * is adopted from the fresh join message — that is the camera's real state in
- * the new session, not the departed session's historical one.
- */
-function seatReturningGuest(session, returningId, newPeerId, cameraEnabled) {
-  const timer = session.disconnectTimers.get(returningId);
-  if (timer) {
-    clearTimeout(timer);
-    session.disconnectTimers.delete(returningId);
-  }
-  session.disconnectedPeers.delete(returningId);
-  const index = session.members.indexOf(returningId);
-  if (index !== -1) session.members[index] = newPeerId;
-  session.cameraStates.set(newPeerId, cameraEnabled);
-  session.cameraStates.delete(returningId);
-  session.calls.get(returningId)?.close();
-  session.calls.delete(returningId);
-  session.remoteStreams.delete(returningId);
-  const oldConnection = session.connections.get(returningId);
-  if (oldConnection?.open) oldConnection.close();
-  session.connections.delete(returningId);
-  session.deviceIds.delete(returningId);
-  session.rejoinTokens?.delete(returningId);
-}
-
-/**
  * Admits a guest (or re-admits a refreshed one) to the host's room. A returning
  * guest sends the same `deviceId` it used before plus the token the host issued
  * at admission, so its new peer id reclaims the departed seat rather than being
  * appended as an extra participant. A missing or wrong token is treated as a
- * new guest and never evicts the seated peer. When the same device reconnects
- * (a reload or a second tab), the newest session wins the seat; its
- * predecessor's connection is closed. Every admitted guest receives a rotated
- * token for the next rejoin.
+ * new guest and never evicts the seated peer. A re-join from an already-seated
+ * peer id must present that peer's stored token (when the host holds one) or
+ * the re-join is refused and its connection dropped; a peer admitted without
+ * a token bootstraps its first binding on re-join. When the same device
+ * reconnects (a reload or a second
+ * tab), the newest session wins the seat; its predecessor's connection is
+ * closed. Every admitted guest receives a rotated token for the next rejoin.
  *
  * @returns {boolean} False when the room is full and the guest was rejected.
  */
@@ -175,6 +140,33 @@ export function handleGuestJoin(session, connection, message) {
     returningId && rejoinToken && session.rejoinTokens?.get(returningId) === rejoinToken
       ? returningId
       : null;
+  // An already-seated peer re-joining (a duplicate delivery, or a reclaimed
+  // peer id) must prove it owns the seat with the token the host issued it.
+  // A peer admitted without a token yet bootstraps its first binding here;
+  // once a token exists the check is strict. An unverified re-join is ignored
+  // outright — it never refreshes, binds, rotates, or evicts the seat.
+  const storedToken = session.rejoinTokens?.get(connection.peer);
+  if (existing && storedToken && rejoinToken !== storedToken) {
+    // Drop the replacement connection too: attachRoomConnection already made
+    // it current, and broadcasts/inbound member actions key off the
+    // connections map — refusing the join alone would leave it receiving
+    // room traffic and acting as the seated peer. Seat and token stay
+    // untouched for the real owner to reclaim. When the refused connection
+    // was the current one and no live media call remains, explicitly start
+    // disconnect grace: deleting the map entry makes the async close handler
+    // return early, which would otherwise strand the seat as connected.
+    const wasCurrent = session.connections.get(connection.peer) === connection;
+    if (wasCurrent) {
+      session.connections.delete(connection.peer);
+    }
+    connection.close();
+    if (wasCurrent && !session.calls?.get(connection.peer)) {
+      session.handlePeerDisconnected?.(connection.peer);
+    }
+    return false;
+  }
+  const deviceOwnerId =
+    existing && deviceId ? findSeatByDeviceId(session, deviceId) : null;
 
   if (!existing && !verifiedId && session.members.length >= MAX_PARTICIPANTS) {
     // The rejected guest is told directly; don't overwrite the host's banner.
@@ -193,9 +185,21 @@ export function handleGuestJoin(session, connection, message) {
     session.members = [...session.members, connection.peer];
     session.cameraStates.set(connection.peer, cameraEnabled);
   }
-  // Never bind a duplicate device id to an unverified peer: it would let that
-  // peer inherit the real owner's seat once that seat is freed.
-  if (deviceId && (!returningId || verifiedId)) {
+  // Never bind a device id owned by a different seat (or to an unverified new
+  // peer): it would let that peer inherit the real owner's seat once that
+  // seat is freed. A seated peer may only bind its own id or an unowned one.
+  // A verified same-peer re-join presenting the device id it is already
+  // bound to keeps its current token: no new party is admitted, and rotating
+  // would strand the guest if the replacement token's delivery were lost.
+  const unchangedBinding =
+    existing && storedToken && deviceOwnerId === connection.peer;
+  const canBindDevice =
+    deviceId &&
+    !unchangedBinding &&
+    (existing
+      ? deviceOwnerId === null || deviceOwnerId === connection.peer
+      : !returningId || verifiedId);
+  if (canBindDevice) {
     session.deviceIds.set(connection.peer, deviceId);
     const token = createRejoinToken();
     session.rejoinTokens.set(connection.peer, token);

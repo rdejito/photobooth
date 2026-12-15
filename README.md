@@ -234,14 +234,17 @@ photobooth/
 │   │   ├── PeerRoomBroadcast.js
 │   │   ├── PeerRoomLifecycle.js
 │   │   ├── PeerRoomMessaging.js
+│   │   ├── PeerRoomSeat.js
 │   │   ├── PeerRoomSession.js
 │   │   ├── PhotoTransfer.js
 │   │   ├── __tests__/
 │   │   │   ├── PeerRoomCountdown.test.js
 │   │   │   ├── PeerRoomLifecycle.test.js
 │   │   │   ├── PeerRoomLifecycleToken.test.js
+│   │   │   ├── PeerRoomLifecycleSamePeer.test.js
 │   │   │   ├── PeerRoomMessaging.test.js
 │   │   │   ├── PeerRoomMessagingFailure.test.js
+│   │   │   ├── PeerRoomMessagingRejoin.test.js
 │   │   │   ├── PeerRoomSession.test.js
 │   │   │   ├── PeerRoomSessionCalls.test.js
 │   │   │   ├── PeerRoomSessionRejoin.test.js

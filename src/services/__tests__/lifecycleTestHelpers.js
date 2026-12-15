@@ -16,6 +16,7 @@ export function createHostSession(members = ["host"]) {
     disconnectedPeers: new Set(),
     onStatus: vi.fn(),
     markPeerConnected: vi.fn(),
+    handlePeerDisconnected: vi.fn(),
     publishParticipants: vi.fn(),
   };
 }
