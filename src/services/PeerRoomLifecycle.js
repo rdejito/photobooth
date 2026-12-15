@@ -188,8 +188,14 @@ export function handleGuestJoin(session, connection, message) {
   // Never bind a device id owned by a different seat (or to an unverified new
   // peer): it would let that peer inherit the real owner's seat once that
   // seat is freed. A seated peer may only bind its own id or an unowned one.
+  // A verified same-peer re-join presenting the device id it is already
+  // bound to keeps its current token: no new party is admitted, and rotating
+  // would strand the guest if the replacement token's delivery were lost.
+  const unchangedBinding =
+    existing && storedToken && deviceOwnerId === connection.peer;
   const canBindDevice =
     deviceId &&
+    !unchangedBinding &&
     (existing
       ? deviceOwnerId === null || deviceOwnerId === connection.peer
       : !returningId || verifiedId);

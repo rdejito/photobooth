@@ -85,7 +85,7 @@ describe("handleGuestJoin same-peer re-join tokens", () => {
     }
   });
 
-  it("refreshes and rotates the token on a same-peer re-join with the correct token", () => {
+  it("refreshes without rotating the token on a same-peer re-join with the correct token", () => {
     const session = createHostSession(["host", "guest-1"]);
     session.deviceIds.set("guest-1", "device-1");
     session.rejoinTokens.set("guest-1", "token-1");
@@ -104,12 +104,11 @@ describe("handleGuestJoin same-peer re-join tokens", () => {
     expect(session.markPeerConnected).toHaveBeenCalledWith("guest-1");
     expect(session.cameraStates.get("guest-1")).toBe(false);
     expect(session.deviceIds.get("guest-1")).toBe("device-1");
-    expect(session.rejoinTokens.get("guest-1")).toEqual(expect.any(String));
-    expect(session.rejoinTokens.get("guest-1")).not.toBe("token-1");
-    expect(connection.send).toHaveBeenCalledWith({
-      type: "rejoin-token",
-      rejoinToken: session.rejoinTokens.get("guest-1"),
-    });
+    // The binding is unchanged, so the current token stays valid: rotating
+    // here would invalidate the guest's copy if the new token's delivery
+    // were interrupted, with no reissue path left.
+    expect(session.rejoinTokens.get("guest-1")).toBe("token-1");
+    expect(connection.send).not.toHaveBeenCalled();
   });
 
   it("does not bind another seat's device id on a same-peer re-join", () => {
