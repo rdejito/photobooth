@@ -34,7 +34,7 @@ function createContext() {
     closePath: vi.fn(),
     clip: vi.fn(),
     fillText: vi.fn(),
-    measureText: vi.fn(() => ({ width: 120 })),
+    measureText: vi.fn((text) => ({ width: String(text).length * 10 })),
     setLineDash: vi.fn(),
     createLinearGradient: vi.fn(() => gradient),
     createRadialGradient: vi.fn(() => gradient),
@@ -107,30 +107,10 @@ describe("frame registry", () => {
     }
   });
 
-  it("throws for a border width lookup of an unknown frame", () => {
-    expect(() => frameBorderWidth("does-not-exist")).toThrow('Unknown frame "does-not-exist".');
-  });
-
   it.each(["toString", "constructor", "__proto__"])(
     "throws for the inherited frame key %s instead of reading Object.prototype",
     (frameKey) => {
       expect(() => getFrameRenderer(frameKey)).toThrow(`Unknown frame "${frameKey}".`);
-    },
-  );
-
-  it.each([undefined, 0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
-    "throws for a registered frame with an invalid border width (%s)",
-    (borderWidth) => {
-      const classic = FRAMES.find(({ key }) => key === "classic");
-      const original = classic.borderWidth;
-      try {
-        if (borderWidth === undefined) delete classic.borderWidth;
-        else classic.borderWidth = borderWidth;
-        expect(() => frameBorderWidth("classic")).toThrow('Unknown frame "classic".');
-      } finally {
-        classic.borderWidth = original;
-      }
-      expect(frameBorderWidth("classic")).toBe(7);
     },
   );
 

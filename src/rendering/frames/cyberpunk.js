@@ -5,6 +5,7 @@ import {
   getTemplateAnchors,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -193,7 +194,11 @@ export function renderCyberpunk(canvas, context, participants, options = {}) {
   if (labels.hasEvent) {
     context.fillStyle = MAGENTA;
     context.textAlign = "center";
-    context.fillText(`// ${labels.event}`, anchors.event.x, anchors.event.y);
+    context.fillText(
+      clampTextToWidth(context, `// ${labels.event}`, designWidth - 48),
+      anchors.event.x,
+      anchors.event.y,
+    );
   }
   context.restore();
 }

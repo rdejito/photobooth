@@ -1,4 +1,4 @@
-import { formatFrameDate, resolveFrameLabels } from "../frames/shared.js";
+import { clampTextToWidth, formatFrameDate, resolveFrameLabels } from "../frames/shared.js";
 
 describe("frame date and event-name labels", () => {
   it("formats the capture time automatically", () => {
@@ -45,5 +45,30 @@ describe("frame date and event-name labels", () => {
     expect(resolveFrameLabels({ takenAt: "2026-03-09T15:30:00Z" }).date)
       .toBe(formatFrameDate(new Date("2026-03-09T15:30:00Z")));
     expect(resolveFrameLabels({ takenAt: "not a date" }).date).toBe("");
+  });
+});
+
+describe("clampTextToWidth", () => {
+  const context = { measureText: (text) => ({ width: String(text).length * 10 }) };
+
+  it("returns the text unchanged when it fits", () => {
+    expect(clampTextToWidth(context, "Emma's birthday", 200)).toBe("Emma's birthday");
+    expect(clampTextToWidth(context, "", 0)).toBe("");
+  });
+
+  it("truncates with an ellipsis to the measured budget", () => {
+    const clamped = clampTextToWidth(context, "x".repeat(40), 100);
+
+    expect(clamped.endsWith("…")).toBe(true);
+    expect(clamped.length * 10).toBeLessThanOrEqual(100);
+    expect(clamped).toBe(`${"x".repeat(9)}…`);
+  });
+
+  it("trims trailing space before the ellipsis", () => {
+    expect(clampTextToWidth(context, "ab cd ef gh", 60)).toBe("ab cd…");
+  });
+
+  it("returns empty when even the ellipsis does not fit", () => {
+    expect(clampTextToWidth(context, "hello", 5)).toBe("");
   });
 });

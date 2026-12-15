@@ -6,6 +6,7 @@ import {
   roundedRectPath,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -122,7 +123,7 @@ function drawStickerLabel(context, labels, anchors) {
   if (labels.hasEvent) {
     context.fillStyle = "#6B655B";
     context.font = `400 13px ${fontStack("dmMono")}`;
-    context.fillText(labels.event, x + 22, y + 44);
+    context.fillText(clampTextToWidth(context, labels.event, width - 34), x + 22, y + 44);
   }
   context.restore();
 }
@@ -172,12 +173,9 @@ export function renderFilm(canvas, context, participants, options = {}) {
       punchSprockets(bgContext, w, h);
     },
   });
-  context.save();
-  context.translate(designWidth / 2, designHeight / 2);
-  context.rotate(-0.6 * (Math.PI / 180));
-  context.translate(-designWidth / 2, -designHeight / 2);
+  // The cached strip is drawn tilted in its own canvas; composite it
+  // axis-aligned so the tilt applies exactly once.
   context.drawImage(strip, 0, 0);
-  context.restore();
 
   drawEdgePrint(context, designWidth, designHeight, labels);
 

@@ -41,6 +41,22 @@ export function resolveFrameLabels({ takenAt, eventName } = {}) {
   };
 }
 
+/**
+ * Truncates `text` with an ellipsis so it measures no wider than `maxWidth`
+ * at the context's current font. Returns the text unchanged when it fits,
+ * or "" when not even the ellipsis fits. Callers set `context.font` first.
+ */
+export function clampTextToWidth(context, text, maxWidth) {
+  if (!text || context.measureText(text).width <= maxWidth) return text;
+  const ellipsis = "…";
+  if (context.measureText(ellipsis).width > maxWidth) return "";
+  let end = text.length;
+  while (end > 0 && context.measureText(text.slice(0, end) + ellipsis).width > maxWidth) {
+    end -= 1;
+  }
+  return text.slice(0, end).trimEnd() + ellipsis;
+}
+
 const FONT_STACKS = {
   archivoBlack: "'Archivo Black', 'Arial Black', Impact, sans-serif",
   dmMono: "'DM Mono', 'Courier New', monospace",
@@ -49,7 +65,7 @@ const FONT_STACKS = {
   caveat: "'Caveat', 'Segoe Script', cursive",
   specialElite: "'Special Elite', 'Courier New', monospace",
   unifraktur: "'UnifrakturCook', 'Old English Text MT', Georgia, serif",
-  imFellItalic: "italic 20px 'IM Fell English', Georgia, serif",
+  imFellItalic: "'IM Fell English', Georgia, serif",
   rye: "'Rye', 'Bookman Old Style', Georgia, serif",
   orbitron: "'Orbitron', 'Arial Black', sans-serif",
   shareTechMono: "'Share Tech Mono', 'Courier New', monospace",
@@ -59,10 +75,26 @@ export function fontStack(name) {
   return FONT_STACKS[name] || "sans-serif";
 }
 
+/** The Pop family (pop/blush/noir/mint) shares one renderer and its fonts. */
+const POP_FAMILY_FONT_SPECS = [
+  "700 20px 'Archivo Black'",
+  "700 20px 'DM Mono'",
+  "400 16px 'DM Mono'",
+];
+
 /** fontset/family pairs awaiting `document.fonts.load` before a render. */
 export const FRAME_FONT_SPECS = {
-  pop: ["700 20px 'Archivo Black'", "400 16px 'DM Mono'"],
-  film: ["italic 600 32px 'Playfair Display'", "400 14px 'DM Mono'"],
+  classic: ["700 18px 'DM Mono'"],
+  arcade: ["700 18px 'DM Mono'"],
+  pop: POP_FAMILY_FONT_SPECS,
+  blush: POP_FAMILY_FONT_SPECS,
+  noir: POP_FAMILY_FONT_SPECS,
+  mint: POP_FAMILY_FONT_SPECS,
+  film: [
+    "italic 600 32px 'Playfair Display'",
+    "700 15px 'DM Mono'",
+    "400 14px 'DM Mono'",
+  ],
   scrapbook: ["700 40px 'Caveat'", "400 18px 'Special Elite'"],
   darkVictorian: ["700 40px 'UnifrakturCook'", "italic 20px 'IM Fell English'"],
   steampunk: ["700 32px 'Rye'", "400 18px 'Special Elite'"],

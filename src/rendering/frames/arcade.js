@@ -5,6 +5,7 @@ import {
   getTemplateAnchors,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -106,4 +107,12 @@ export function renderArcade(canvas, context, participants, options = {}) {
   context.font = "bold 13px 'Courier New', monospace";
   context.textAlign = "center";
   context.fillText(`PHOTO PARTY  ·  ${labels.date}`, width / 2, anchors.date.y);
+  if (labels.hasEvent) {
+    context.fillStyle = MAGENTA;
+    context.fillText(
+      clampTextToWidth(context, labels.event, width - 48),
+      anchors.event.x,
+      anchors.event.y,
+    );
+  }
 }
