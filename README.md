@@ -178,6 +178,7 @@ photobooth/
 │   │   ├── boothCamera.js
 │   │   ├── useCameraTileSizing.js
 │   │   ├── usePeerRoom.js
+│   │   ├── useRoomLifecycleEffects.js
 │   │   ├── usePhotoCapture.js
 │   │   └── usePhotoGallery.js
 │   ├── lib/

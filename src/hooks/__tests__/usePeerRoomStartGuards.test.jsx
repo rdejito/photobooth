@@ -36,6 +36,12 @@ function Harness() {
       <button type="button" onClick={() => room.createRoom("", () => {})}>
         create-room
       </button>
+      <button type="button" onClick={() => room.createRoom("AAAA11", () => {})}>
+        create-aaaa
+      </button>
+      <button type="button" onClick={() => room.createRoom("BBBB22", () => {})}>
+        create-bbbb
+      </button>
       <button type="button" onClick={() => room.leaveRoom()}>
         leave-room
       </button>
@@ -115,6 +121,36 @@ describe("usePeerRoom start guards", () => {
     await act(async () => {
       gate.resolve(streamMock);
     });
+  });
+
+  it("lets a create with a different typed code supersede a pending create", async () => {
+    const gateA = deferred();
+    const gateB = deferred();
+    let gumCalls = 0;
+    const getUserMedia = vi.fn(() => {
+      gumCalls += 1;
+      return gumCalls === 1 ? gateA.promise : gateB.promise;
+    });
+    setGetUserMedia(getUserMedia);
+    render(<Harness />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("create-aaaa"));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText("create-bbbb"));
+    });
+    expect(gumCalls).toBe(2);
+
+    await act(async () => {
+      gateA.resolve(streamMock);
+    });
+    expect(sessionRef.current).toBeNull();
+
+    await act(async () => {
+      gateB.resolve(streamMock);
+    });
+    expect(sessionRef.current.startHost).toHaveBeenCalledWith("BBBB22");
   });
 
   it("does not let a superseded start failure overwrite the newer session", async () => {
