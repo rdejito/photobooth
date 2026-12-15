@@ -196,6 +196,7 @@ photobooth/
 │   │   ├── __tests__/
 │   │   │   ├── PhotoRenderer.test.js
 │   │   │   ├── cropGuide.test.js
+│   │   │   ├── designUnits.test.js
 │   │   │   ├── frameLabels.test.js
 │   │   │   ├── frameRegistry.test.js
 │   │   │   ├── frameThumbnail.test.js

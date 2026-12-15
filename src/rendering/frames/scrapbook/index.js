@@ -5,7 +5,6 @@
  * sibling modules; this entry point lays out the board.
  */
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -32,7 +31,7 @@ const PAPER = "#F8F5EE";
 const CREAM = "#EFE6D2";
 
 export function renderScrapbook(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width: designWidth, height: designHeight } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -125,7 +124,7 @@ export function renderScrapbook(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#FFFFFF",
-      borderWidth: frameBorderWidth("scrapbook"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       placeholderFill: "#E4DED2",
       placeholderInk: "#9a9186",
       labelColor: "#7d7367",

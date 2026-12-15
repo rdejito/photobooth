@@ -130,6 +130,14 @@ describe("frame thumbnails", () => {
     await expect(getFrameThumbnail("classic")).resolves.toBe(THUMBNAIL);
   });
 
+  it("returns an empty string for an unknown frame or layout instead of throwing", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await expect(getFrameThumbnail("does-not-exist")).resolves.toBe("");
+    await expect(getFrameThumbnail("classic", "unsupported")).resolves.toBe("");
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
   it("renders again after the cache is cleared", async () => {
     await getFrameThumbnail("pop");
     clearFrameThumbnailCache();

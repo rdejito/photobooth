@@ -1,5 +1,4 @@
 import {
-  DESIGN_UNITS,
   drawSlotPhoto,
   getDesignUnits,
   getSlotRects,
@@ -129,7 +128,7 @@ function drawStickerLabel(context, labels, anchors) {
 }
 
 export function renderFilm(canvas, context, participants, options = {}) {
-  const layout = DESIGN_UNITS[options.layout] ? options.layout : "single-horizontal";
+  const layout = options.layout;
   const { width: designWidth, height: designHeight } = getDesignUnits(layout);
   const labels = resolveFrameLabels(options);
   const slots = getSlotRects(layout);
@@ -186,7 +185,7 @@ export function renderFilm(canvas, context, participants, options = {}) {
     drawSlotPhoto(context, slot, frames[index], {
       label: `PHOTO ${index + 1}`,
       borderColor: "#F5F0E6",
-      borderWidth: frameBorderWidth("film"),
+      borderWidth: options.borderWidth ?? frameBorderWidth(options.frameKey),
       placeholderFill: "#2A2A2A",
       placeholderInk: "#8F8A80",
       labelColor: "#B9B2A4",

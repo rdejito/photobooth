@@ -16,9 +16,13 @@ export const DESIGN_UNITS = {
 
 export const DESIGN_LAYOUT_KEYS = Object.keys(DESIGN_UNITS);
 
-/** Resolves a layout to its design-unit size, defaulting to horizontal. */
+/** Resolves a layout to its design-unit size, failing loud on an unknown key. */
 export function getDesignUnits(layout) {
-  return DESIGN_UNITS[layout] || DESIGN_UNITS["single-horizontal"];
+  const units = DESIGN_UNITS[layout];
+  if (!units) {
+    throw new Error(`Unknown layout "${layout}".`);
+  }
+  return units;
 }
 
 /**
@@ -36,7 +40,10 @@ const SLOT_BOXES = {
 
 /** Returns the four slot rectangles for a layout as `{ x, y, width, height }`. */
 export function getSlotRects(layout) {
-  const box = SLOT_BOXES[layout] || SLOT_BOXES["single-horizontal"];
+  const box = SLOT_BOXES[layout];
+  if (!box) {
+    throw new Error(`Unknown layout "${layout}".`);
+  }
   if (layout === "single-vertical") {
     return [0, 1, 2, 3].map((index) => ({
       x: box.x,
@@ -102,21 +109,24 @@ export function getTemplateAnchors(layout) {
       ],
     };
   }
-  return {
-    titleLines: ["Little Moments"],
-    title: { x: 640, y: 50, size: 40, lineHeight: 42 },
-    date: { x: 1150, y: 330 },
-    event: { x: 560, y: 330 },
-    emblem: { x: 1206, y: 44 },
-    smile: { x: 96, y: 322 },
-    accents: [
-      [22, 40],
-      [1258, 40],
-      [22, 320],
-      [1258, 322],
-      [640, 26],
-      [1000, 330],
-      [300, 330],
-    ],
-  };
+  if (layout === "single-horizontal") {
+    return {
+      titleLines: ["Little Moments"],
+      title: { x: 640, y: 50, size: 40, lineHeight: 42 },
+      date: { x: 1150, y: 330 },
+      event: { x: 560, y: 330 },
+      emblem: { x: 1206, y: 44 },
+      smile: { x: 96, y: 322 },
+      accents: [
+        [22, 40],
+        [1258, 40],
+        [22, 320],
+        [1258, 322],
+        [640, 26],
+        [1000, 330],
+        [300, 330],
+      ],
+    };
+  }
+  throw new Error(`Unknown layout "${layout}".`);
 }
