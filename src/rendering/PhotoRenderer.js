@@ -36,11 +36,10 @@ export const FRAME_RENDERERS = {
 };
 
 export function getFrameRenderer(frameKey) {
-  const renderer = FRAME_RENDERERS[frameKey];
-  if (!renderer) {
+  if (!Object.hasOwn(FRAME_RENDERERS, frameKey)) {
     throw new Error(`Unknown frame "${frameKey}".`);
   }
-  return renderer;
+  return FRAME_RENDERERS[frameKey];
 }
 
 /**

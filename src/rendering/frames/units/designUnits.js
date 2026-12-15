@@ -18,11 +18,10 @@ export const DESIGN_LAYOUT_KEYS = Object.keys(DESIGN_UNITS);
 
 /** Resolves a layout to its design-unit size, failing loud on an unknown key. */
 export function getDesignUnits(layout) {
-  const units = DESIGN_UNITS[layout];
-  if (!units) {
+  if (!Object.hasOwn(DESIGN_UNITS, layout)) {
     throw new Error(`Unknown layout "${layout}".`);
   }
-  return units;
+  return DESIGN_UNITS[layout];
 }
 
 /**
@@ -40,10 +39,10 @@ const SLOT_BOXES = {
 
 /** Returns the four slot rectangles for a layout as `{ x, y, width, height }`. */
 export function getSlotRects(layout) {
-  const box = SLOT_BOXES[layout];
-  if (!box) {
+  if (!Object.hasOwn(SLOT_BOXES, layout)) {
     throw new Error(`Unknown layout "${layout}".`);
   }
+  const box = SLOT_BOXES[layout];
   if (layout === "single-vertical") {
     return [0, 1, 2, 3].map((index) => ({
       x: box.x,

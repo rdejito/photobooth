@@ -1,5 +1,5 @@
 import { FRAMES, FRAME_GROUPS, LAYOUTS, frameBorderWidth } from "../../lib/constants.js";
-import { FRAME_RENDERERS, renderPhoto } from "../PhotoRenderer.js";
+import { FRAME_RENDERERS, getFrameRenderer, renderPhoto } from "../PhotoRenderer.js";
 import { DESIGN_LAYOUT_KEYS, DESIGN_UNITS } from "../frames/units/designUnits.js";
 
 const LAYOUT_KEYS = LAYOUTS.map(({ key }) => key);
@@ -110,6 +110,29 @@ describe("frame registry", () => {
   it("throws for a border width lookup of an unknown frame", () => {
     expect(() => frameBorderWidth("does-not-exist")).toThrow('Unknown frame "does-not-exist".');
   });
+
+  it.each(["toString", "constructor", "__proto__"])(
+    "throws for the inherited frame key %s instead of reading Object.prototype",
+    (frameKey) => {
+      expect(() => getFrameRenderer(frameKey)).toThrow(`Unknown frame "${frameKey}".`);
+    },
+  );
+
+  it.each([undefined, 0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws for a registered frame with an invalid border width (%s)",
+    (borderWidth) => {
+      const classic = FRAMES.find(({ key }) => key === "classic");
+      const original = classic.borderWidth;
+      try {
+        if (borderWidth === undefined) delete classic.borderWidth;
+        else classic.borderWidth = borderWidth;
+        expect(() => frameBorderWidth("classic")).toThrow('Unknown frame "classic".');
+      } finally {
+        classic.borderWidth = original;
+      }
+      expect(frameBorderWidth("classic")).toBe(7);
+    },
+  );
 
   it("matches LAYOUTS to the design-unit layouts", () => {
     expect([...LAYOUT_KEYS].sort()).toEqual(Object.keys(DESIGN_UNITS).sort());
