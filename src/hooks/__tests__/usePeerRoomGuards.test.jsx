@@ -24,55 +24,15 @@ vi.mock("../../services/PeerRoomSession.js", () => ({
   },
 }));
 
-import { usePeerRoom } from "../usePeerRoom.js";
-
-function Harness() {
-  const room = usePeerRoom({ onPhoto: () => {}, onCountdown: () => {} });
-  return (
-    <>
-      <button type="button" onClick={() => room.joinRoom("WXYZ")}>
-        join-room
-      </button>
-      <button type="button" onClick={() => room.createRoom("", () => {})}>
-        create-room
-      </button>
-      <button type="button" onClick={() => room.leaveRoom()}>
-        leave-room
-      </button>
-      <span data-testid="room-code">{room.roomCode}</span>
-      <span data-testid="join-status">{room.joinStatus}</span>
-      <span data-testid="stage">{room.stage}</span>
-    </>
-  );
-}
-
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((next, fail) => {
-    resolve = next;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
-
-function setGetUserMedia(getUserMedia) {
-  Object.defineProperty(window.navigator, "mediaDevices", {
-    configurable: true,
-    value: { getUserMedia },
-  });
-}
+import {
+  PeerRoomTestHarness as Harness,
+  deferred,
+  resetPeerRoomMocks,
+  setGetUserMedia,
+} from "./peerRoomFixture.jsx";
 
 beforeEach(() => {
-  localStorage.clear();
-  destroyMock.mockClear();
-  sessionRef.current = null;
-  sessionBehavior.throwOnConstruct = false;
-  sessionBehavior.throwOnJoin = false;
-  Object.defineProperty(window.navigator, "mediaDevices", {
-    configurable: true,
-    value: { getUserMedia: vi.fn().mockResolvedValue(streamMock) },
-  });
+  resetPeerRoomMocks({ destroyMock, sessionRef, sessionBehavior, streamMock });
 });
 
 describe("usePeerRoom late-callback guards", () => {

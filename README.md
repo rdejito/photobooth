@@ -162,7 +162,8 @@ photobooth/
 │   │   │   ├── usePhotoCapture.test.jsx
 │   │   │   ├── usePhotoCaptureCancel.test.jsx
 │   │   │   ├── usePhotoCapturePreview.test.jsx
-│   │   │   └── usePhotoGallery.test.js
+│   │   │   ├── usePhotoGallery.test.js
+│   │   │   └── peerRoomFixture.jsx
 │   │   ├── capture/
 │   │   │   ├── __tests__/
 │   │   │   │   ├── captureSequence.test.js

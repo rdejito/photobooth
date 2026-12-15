@@ -44,7 +44,14 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
         sessionRef.current.destroy();
         sessionRef.current = null;
       }
-      if (role === "guest") saveRejoinSession(room, deviceId, rejoinToken);
+      if (role === "guest") {
+        saveRejoinSession(room, deviceId, rejoinToken);
+      } else {
+        // Hosting owns no guest recovery record: retire any saved one (e.g.
+        // from a superseded guest auto-rejoin) so a reload cannot silently
+        // rejoin the old guest room instead of returning to the join screen.
+        clearRejoinSession();
+      }
       session = new PeerRoomSession({
         stream,
         deviceId,

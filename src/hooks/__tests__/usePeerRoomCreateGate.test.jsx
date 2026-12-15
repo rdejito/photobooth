@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { readRejoinSession } from "../../lib/rejoin.js";
+import { readRejoinSession, saveRejoinSession } from "../../lib/rejoin.js";
 
 const { destroyMock, streamMock, sessionRef, sessionBehavior } = vi.hoisted(() => ({
   destroyMock: vi.fn(),
@@ -24,64 +24,47 @@ vi.mock("../../services/PeerRoomSession.js", () => ({
   },
 }));
 
-import { usePeerRoom } from "../usePeerRoom.js";
-
-function Harness() {
-  const room = usePeerRoom({ onPhoto: () => {}, onCountdown: () => {} });
-  return (
-    <>
-      <button type="button" onClick={() => room.joinRoom("WXYZ")}>
-        join-room
-      </button>
-      <button type="button" onClick={() => room.createRoom("", () => {})}>
-        create-room
-      </button>
-      <button type="button" onClick={() => room.createRoom("AAAA11", () => {})}>
-        create-aaaa
-      </button>
-      <button type="button" onClick={() => room.createRoom("BBBB22", () => {})}>
-        create-bbbb
-      </button>
-      <button type="button" onClick={() => room.leaveRoom()}>
-        leave-room
-      </button>
-      <span data-testid="room-code">{room.roomCode}</span>
-      <span data-testid="join-status">{room.joinStatus}</span>
-      <span data-testid="stage">{room.stage}</span>
-    </>
-  );
-}
-
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((next, fail) => {
-    resolve = next;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
-
-function setGetUserMedia(getUserMedia) {
-  Object.defineProperty(window.navigator, "mediaDevices", {
-    configurable: true,
-    value: { getUserMedia },
-  });
-}
+import {
+  PeerRoomTestHarness as Harness,
+  deferred,
+  resetPeerRoomMocks,
+  setGetUserMedia,
+} from "./peerRoomFixture.jsx";
 
 beforeEach(() => {
-  localStorage.clear();
-  destroyMock.mockClear();
-  sessionRef.current = null;
-  sessionBehavior.throwOnConstruct = false;
-  sessionBehavior.throwOnJoin = false;
-  Object.defineProperty(window.navigator, "mediaDevices", {
-    configurable: true,
-    value: { getUserMedia: vi.fn().mockResolvedValue(streamMock) },
-  });
+  resetPeerRoomMocks({ destroyMock, sessionRef, sessionBehavior, streamMock });
 });
 
 describe("usePeerRoom create gate", () => {
+  it("retires the saved guest record when a create supersedes an auto-rejoin", async () => {
+    saveRejoinSession("OTHER1", "device-7", "token-7");
+    const guestGate = deferred();
+    const hostGate = deferred();
+    let gumCalls = 0;
+    const getUserMedia = vi.fn(() => {
+      gumCalls += 1;
+      return gumCalls === 1 ? guestGate.promise : hostGate.promise;
+    });
+    setGetUserMedia(getUserMedia);
+    render(<Harness />);
+
+    // The mount auto-rejoin is pending; creating a booth supersedes it.
+    await act(async () => {
+      fireEvent.click(screen.getByText("create-room"));
+    });
+    await act(async () => {
+      hostGate.resolve(streamMock);
+    });
+
+    expect(sessionRef.current.startHost).toHaveBeenCalled();
+    expect(readRejoinSession()).toBeNull();
+
+    await act(async () => {
+      guestGate.resolve(streamMock);
+    });
+    expect(readRejoinSession()).toBeNull();
+  });
+
   it("ignores a second create while the first is still waiting on the camera", async () => {
     const gate = deferred();
     const getUserMedia = vi.fn(() => gate.promise);
