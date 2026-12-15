@@ -109,8 +109,9 @@ export function removeMemberFromRoom(session, peerId, broadcastRoster) {
  * appended as an extra participant. A missing or wrong token is treated as a
  * new guest and never evicts the seated peer. A re-join from an already-seated
  * peer id must present that peer's stored token (when the host holds one) or
- * it is ignored entirely; a peer admitted without a token bootstraps its first
- * binding on re-join. When the same device reconnects (a reload or a second
+ * the re-join is refused and its connection dropped; a peer admitted without
+ * a token bootstraps its first binding on re-join. When the same device
+ * reconnects (a reload or a second
  * tab), the newest session wins the seat; its predecessor's connection is
  * closed. Every admitted guest receives a rotated token for the next rejoin.
  *
@@ -146,6 +147,15 @@ export function handleGuestJoin(session, connection, message) {
   // outright — it never refreshes, binds, rotates, or evicts the seat.
   const storedToken = session.rejoinTokens?.get(connection.peer);
   if (existing && storedToken && rejoinToken !== storedToken) {
+    // Drop the replacement connection too: attachRoomConnection already made
+    // it current, and broadcasts/inbound member actions key off the
+    // connections map — refusing the join alone would leave it receiving
+    // room traffic and acting as the seated peer. Seat and token stay
+    // untouched for the real owner to reclaim.
+    if (session.connections.get(connection.peer) === connection) {
+      session.connections.delete(connection.peer);
+    }
+    connection.close();
     return false;
   }
   const deviceOwnerId =

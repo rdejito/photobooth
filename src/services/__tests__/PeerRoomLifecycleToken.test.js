@@ -89,12 +89,13 @@ describe("handleGuestJoin rejoin tokens", () => {
   it.each([
     ["missing", undefined],
     ["wrong", "forged-token"],
-  ])("ignores a same-peer re-join when the rejoin token is %s", (_label, rejoinToken) => {
+  ])("drops a same-peer re-join when the rejoin token is %s", (_label, rejoinToken) => {
     const session = createHostSession(["host", "guest-1"]);
     session.deviceIds.set("guest-1", "device-1");
     session.rejoinTokens.set("guest-1", "token-1");
     session.cameraStates.set("guest-1", true);
     const connection = createConnection("guest-1");
+    session.connections.set("guest-1", connection);
 
     const admitted = handleGuestJoin(session, connection, {
       type: "join",
@@ -104,7 +105,8 @@ describe("handleGuestJoin rejoin tokens", () => {
     });
 
     expect(admitted).toBe(false);
-    // The seat is untouched: no refresh, bind, rotation, or publish.
+    // The seat is untouched: no refresh, bind, rotation, or publish. The
+    // replacement connection is dropped so it keeps no room authority.
     expect(session.members).toEqual(["host", "guest-1"]);
     expect(session.cameraStates.get("guest-1")).toBe(true);
     expect(session.markPeerConnected).not.toHaveBeenCalled();
@@ -112,6 +114,8 @@ describe("handleGuestJoin rejoin tokens", () => {
     expect(session.rejoinTokens.get("guest-1")).toBe("token-1");
     expect(connection.send).not.toHaveBeenCalled();
     expect(session.publishParticipants).not.toHaveBeenCalled();
+    expect(connection.close).toHaveBeenCalledOnce();
+    expect(session.connections.has("guest-1")).toBe(false);
   });
 
   it("refreshes and rotates the token on a same-peer re-join with the correct token", () => {

@@ -56,7 +56,7 @@ describe("attachRoomConnection rejoin handling", () => {
     expect(session.connectMembers).toHaveBeenCalled();
   });
 
-  it("does not roster-sync an unverified same-peer re-join", () => {
+  it("drops an unverified same-peer re-join without roster-syncing it", () => {
     const session = createHostSession();
     session.members = ["host", "guest-1"];
     session.deviceIds.set("guest-1", "device-1");
@@ -79,6 +79,12 @@ describe("attachRoomConnection rejoin handling", () => {
       expect.objectContaining({ type: "roster" }),
     );
     expect(session.connectMembers).not.toHaveBeenCalled();
+    // The replacement connection is dropped, so it retains no authority:
+    // later messages on it are not current and never reach the router.
+    expect(connection.close).toHaveBeenCalledOnce();
+    expect(session.connections.has("guest-1")).toBe(false);
+    connection.handlers.data({ type: "camera-state", enabled: false });
+    expect(session.cameraStates.get("guest-1")).toBe(true);
   });
 
   it("sends this device's rejoin id when a guest announces itself", () => {
