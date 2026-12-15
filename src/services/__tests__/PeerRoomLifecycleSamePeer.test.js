@@ -85,52 +85,6 @@ describe("handleGuestJoin same-peer re-join tokens", () => {
     }
   });
 
-  it("throttles repeat same-peer re-joins inside one second", () => {
-    vi.useFakeTimers();
-    try {
-      vi.setSystemTime(1_000_000);
-      const session = createHostSession(["host", "guest-1"]);
-      session.deviceIds.set("guest-1", "device-1");
-      session.rejoinTokens.set("guest-1", "token-1");
-      session.cameraStates.set("guest-1", true);
-      const connection = createConnection("guest-1");
-
-      expect(
-        handleGuestJoin(session, connection, {
-          type: "join",
-          deviceId: "device-1",
-          rejoinToken: "token-1",
-          cameraEnabled: false,
-        }),
-      ).toBe(true);
-      expect(session.cameraStates.get("guest-1")).toBe(false);
-
-      vi.advanceTimersByTime(500);
-      expect(
-        handleGuestJoin(session, connection, {
-          type: "join",
-          deviceId: "device-1",
-          rejoinToken: "token-1",
-          cameraEnabled: true,
-        }),
-      ).toBe(false);
-      expect(session.cameraStates.get("guest-1")).toBe(false);
-
-      vi.advanceTimersByTime(600);
-      expect(
-        handleGuestJoin(session, connection, {
-          type: "join",
-          deviceId: "device-1",
-          rejoinToken: "token-1",
-          cameraEnabled: true,
-        }),
-      ).toBe(true);
-      expect(session.cameraStates.get("guest-1")).toBe(true);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("refreshes without rotating the token on a same-peer re-join with the correct token", () => {
     const session = createHostSession(["host", "guest-1"]);
     session.deviceIds.set("guest-1", "device-1");

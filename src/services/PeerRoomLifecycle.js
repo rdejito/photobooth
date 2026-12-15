@@ -143,15 +143,6 @@ export function handleGuestJoin(session, connection, message) {
   const cameraEnabled =
     typeof message.cameraEnabled === "boolean" ? message.cameraEnabled : true;
   const existing = session.members.includes(connection.peer);
-  if (existing) {
-    // A seated peer re-joining more than once a second is duplicate
-    // delivery or churn: ignore it before any refresh/bind work.
-    session.lastJoinAt ??= new Map();
-    const now = Date.now();
-    const lastJoinAt = session.lastJoinAt.get(connection.peer);
-    if (lastJoinAt !== undefined && now - lastJoinAt < 1000) return false;
-    session.lastJoinAt.set(connection.peer, now);
-  }
   // Reclaim any seated peer this device id already owns. Deliberately not gated
   // on the disconnect grace window: on a fast reload the rejoin can beat the
   // host's processing of the old tab's drop, and gating on it would append a
@@ -168,8 +159,8 @@ export function handleGuestJoin(session, connection, message) {
   // An already-seated peer re-joining (a duplicate delivery, or a reclaimed
   // peer id) must prove it owns the seat with the token the host issued it.
   // A peer admitted without a token yet bootstraps its first binding here;
-  // once a token exists the check is strict. An unverified re-join is ignored
-  // outright — it never refreshes, binds, rotates, or evicts the seat.
+  // once a token exists the check is strict. An unverified re-join is refused
+  // and dropped — it never refreshes, binds, rotates, or evicts the seat.
   const storedToken = session.rejoinTokens?.get(connection.peer);
   if (existing && storedToken && rejoinToken !== storedToken) {
     // Drop the replacement connection too: attachRoomConnection already made
@@ -189,6 +180,17 @@ export function handleGuestJoin(session, connection, message) {
       session.handlePeerDisconnected?.(connection.peer);
     }
     return false;
+  }
+  // Duplicate work on an established connection is throttled, but only after
+  // token verification above (a wrong-token connection is always dropped,
+  // never merely throttled into staying current). A peer in disconnect grace
+  // bypasses the throttle so a verified replacement recovers the seat now.
+  if (existing && !session.disconnectedPeers?.has(connection.peer)) {
+    session.lastJoinAt ??= new Map();
+    const now = Date.now();
+    const lastJoinAt = session.lastJoinAt.get(connection.peer);
+    if (lastJoinAt !== undefined && now - lastJoinAt < 1000) return false;
+    session.lastJoinAt.set(connection.peer, now);
   }
   const deviceOwnerId =
     existing && deviceId ? findSeatByDeviceId(session, deviceId) : null;

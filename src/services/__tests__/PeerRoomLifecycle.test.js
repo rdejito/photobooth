@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { handleGuestJoin, handlePeerDisconnected, removeMemberFromRoom } from "../PeerRoomLifecycle.js";
+import { destroyRoom, handleGuestJoin, handlePeerDisconnected, removeMemberFromRoom } from "../PeerRoomLifecycle.js";
 import { createConnection, createHostSession } from "./lifecycleTestHelpers.js";
 
 describe("handleGuestJoin", () => {
@@ -192,7 +192,8 @@ describe("handleGuestJoin", () => {
     const session = createHostSession(["host", "guest-1"]);
     session.removeCall = vi.fn();
     session.connectMembers = vi.fn();
-    const timer = setTimeout(() => {}, 1000);
+    const flush = vi.fn();
+    const timer = setTimeout(flush, 1000);
     session.cameraBroadcasts = new Map([
       ["guest-1", { value: true, at: 0, timer }],
     ]);
@@ -200,6 +201,26 @@ describe("handleGuestJoin", () => {
     removeMemberFromRoom(session, "guest-1", vi.fn());
 
     expect(session.cameraBroadcasts.has("guest-1")).toBe(false);
+    vi.advanceTimersByTime(2000);
+    expect(flush).not.toHaveBeenCalled();
+  });
+
+  it("sends room-closed only to seated members when the host tears down", () => {
+    const session = createHostSession(["host", "guest-1"]);
+    const member = createConnection("guest-1");
+    const pending = createConnection("never-joined");
+    session.connections.set("guest-1", member);
+    session.connections.set("never-joined", pending);
+    session.stream = { getTracks: () => [] };
+    session.photoTransfer = { clear: vi.fn() };
+    session.peer = { destroy: vi.fn() };
+
+    destroyRoom(session);
+
+    expect(member.send).toHaveBeenCalledWith({ type: "room-closed" });
+    expect(pending.send).not.toHaveBeenCalledWith({ type: "room-closed" });
+    expect(member.close).toHaveBeenCalled();
+    expect(pending.close).toHaveBeenCalled();
   });
 
   it("treats a repeat connection from the same peer as a refresh, not a new seat", () => {

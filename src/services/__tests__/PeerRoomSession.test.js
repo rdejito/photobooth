@@ -44,6 +44,7 @@ describe("PeerRoomSession teardown", () => {
     const { session } = createSession({ localStream: stream, isHost: true });
     const guestA = createConnection("guest-a");
     const guestB = createConnection("guest-b");
+    session.members = ["host", "guest-a", "guest-b"];
     session.connections.set("guest-a", guestA);
     session.connections.set("guest-b", guestB);
 

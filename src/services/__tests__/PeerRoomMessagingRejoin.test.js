@@ -88,6 +88,44 @@ describe("attachRoomConnection rejoin handling", () => {
     expect(session.cameraStates.get("guest-1")).toBe(true);
   });
 
+  it("corrects a join snapshot that diverged from the coalesced broadcast", () => {
+    vi.useFakeTimers();
+    try {
+      const session = createHostSession();
+      session.members = ["host", "guest-1"];
+      session.cameraStates.set("guest-1", true);
+      const announced = createConnection("guest-1");
+      attachRoomConnection(session, announced);
+
+      // false broadcasts immediately; true is coalesced behind it.
+      announced.handlers.data({ type: "camera-state", enabled: false });
+      vi.advanceTimersByTime(100);
+      announced.handlers.data({ type: "camera-state", enabled: true });
+
+      // A new member joins and snapshots the intermediate `true`.
+      const lateJoiner = createConnection("guest-3");
+      attachRoomConnection(session, lateJoiner);
+      lateJoiner.handlers.data({ type: "join", deviceId: "device-3" });
+      const snapshotForGuest1 = () =>
+        lateJoiner.send.mock.calls
+          .map(([message]) => message)
+          .filter((m) => m.type === "camera-state" && m.peerId === "guest-1");
+      expect(snapshotForGuest1()).toEqual([
+        { type: "camera-state", peerId: "guest-1", enabled: true },
+      ]);
+
+      // Flipping back before the flush must still correct the snapshot.
+      announced.handlers.data({ type: "camera-state", enabled: false });
+      vi.advanceTimersByTime(150);
+      expect(snapshotForGuest1()).toEqual([
+        { type: "camera-state", peerId: "guest-1", enabled: true },
+        { type: "camera-state", peerId: "guest-1", enabled: false },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sends this device's rejoin id when a guest announces itself", () => {
     const session = {
       ...createHostSession(),

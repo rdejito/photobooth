@@ -71,11 +71,11 @@ export function broadcastCameraStateCoalesced(session, peerId) {
     const current = session.cameraBroadcasts.get(peerId);
     if (!current) return;
     current.timer = null;
-    const latest = session.cameraStates.get(peerId);
-    if (latest === current.value) return;
-    current.value = latest;
+    // Always deliver the latest value: a member who joined mid-window got a
+    // snapshot of it, which can differ from the last coalesced broadcast.
+    current.value = session.cameraStates.get(peerId);
     current.at = Date.now();
-    broadcastCameraState(session, peerId, latest);
+    broadcastCameraState(session, peerId, current.value);
   }, CAMERA_BROADCAST_INTERVAL_MS - (now - entry.at));
 }
 

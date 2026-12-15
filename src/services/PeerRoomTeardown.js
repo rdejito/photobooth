@@ -27,8 +27,12 @@ export function destroyRoom(session, { unload = false } = {}) {
   session.cameraBroadcasts?.clear();
   session.disconnectedPeers.clear();
   if (session.isHost) {
-    for (const connection of session.connections.values()) {
-      if (connection.open) connection.send({ type: "room-closed" });
+    // Membership-filtered like every broadcast: a connection that opened
+    // but never joined is closed below without being told the room ended.
+    for (const [peerId, connection] of session.connections) {
+      if (connection.open && session.members.includes(peerId)) {
+        connection.send({ type: "room-closed" });
+      }
     }
   } else {
     const hostConnection = session.connections.get(session.roomHostId);
