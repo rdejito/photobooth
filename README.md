@@ -241,6 +241,7 @@ photobooth/
 │   │   │   ├── PeerRoomCountdown.test.js
 │   │   │   ├── PeerRoomLifecycle.test.js
 │   │   │   ├── PeerRoomLifecycleToken.test.js
+│   │   │   ├── PeerRoomLifecycleSamePeer.test.js
 │   │   │   ├── PeerRoomMessaging.test.js
 │   │   │   ├── PeerRoomMessagingFailure.test.js
 │   │   │   ├── PeerRoomMessagingRejoin.test.js

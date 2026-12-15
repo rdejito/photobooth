@@ -83,6 +83,7 @@ describe("attachRoomConnection rejoin handling", () => {
     // later messages on it are not current and never reach the router.
     expect(connection.close).toHaveBeenCalledOnce();
     expect(session.connections.has("guest-1")).toBe(false);
+    expect(session.handlePeerDisconnected).toHaveBeenCalledWith("guest-1");
     connection.handlers.data({ type: "camera-state", enabled: false });
     expect(session.cameraStates.get("guest-1")).toBe(true);
   });

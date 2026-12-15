@@ -151,11 +151,18 @@ export function handleGuestJoin(session, connection, message) {
     // it current, and broadcasts/inbound member actions key off the
     // connections map — refusing the join alone would leave it receiving
     // room traffic and acting as the seated peer. Seat and token stay
-    // untouched for the real owner to reclaim.
-    if (session.connections.get(connection.peer) === connection) {
+    // untouched for the real owner to reclaim. When the refused connection
+    // was the current one and no live media call remains, explicitly start
+    // disconnect grace: deleting the map entry makes the async close handler
+    // return early, which would otherwise strand the seat as connected.
+    const wasCurrent = session.connections.get(connection.peer) === connection;
+    if (wasCurrent) {
       session.connections.delete(connection.peer);
     }
     connection.close();
+    if (wasCurrent && !session.calls?.get(connection.peer)) {
+      session.handlePeerDisconnected?.(connection.peer);
+    }
     return false;
   }
   const deviceOwnerId =
