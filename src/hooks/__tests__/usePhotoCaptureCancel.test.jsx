@@ -28,6 +28,23 @@ function CaptureHarness() {
     <>
       <button type="button" onClick={capture.takePhoto}>take-photo</button>
       <button type="button" onClick={capture.cancelCountdown}>cancel-countdown</button>
+      <button type="button" onClick={capture.hidePreview}>hide-preview</button>
+      <button
+        type="button"
+        onClick={() =>
+          capture.receivePhoto({
+            id: "cap-0",
+            captureId: "cap",
+            revision: 0,
+            preview: true,
+            dataUrl: "data:image/png;base64,host-preview",
+            frame: "pop",
+            layout: "grid-2x2",
+          })
+        }
+      >
+        receive-pop-preview
+      </button>
       <span data-testid="pending">{String(capture.photoPending)}</span>
       <span data-testid="shot">{capture.shotNumber}</span>
     </>
@@ -76,6 +93,7 @@ describe("usePhotoCapture cancelCountdown", () => {
     vi.runOnlyPendingTimers();
     vi.restoreAllMocks();
     vi.useRealTimers();
+    delete document.fonts;
   });
 
   it("clears the pending flag when the countdown is cancelled", async () => {
@@ -101,5 +119,44 @@ describe("usePhotoCapture cancelCountdown", () => {
       await vi.advanceTimersByTimeAsync(30000);
     });
     expect(renderPhotoMock).toHaveBeenCalledOnce();
+  });
+
+  it("starts a new burst after hidePreview while the dismissed compose is still pending", async () => {
+    let fontsResolve;
+    const fontsGate = new Promise((next) => {
+      fontsResolve = next;
+    });
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { load: vi.fn(() => fontsGate) },
+    });
+    render(<CaptureHarness />);
+
+    // "pop" fonts gate the compose, so burst A stays in flight after its
+    // timers finish. Dismissing it must free takePhoto for burst B, and
+    // A's late settle must not reset B's pending/in-progress state.
+    await act(async () => {
+      screen.getByRole("button", { name: "receive-pop-preview" }).click();
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "take-photo" }).click();
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "hide-preview" }).click();
+      screen.getByRole("button", { name: "take-photo" }).click();
+    });
+    expect(screen.getByTestId("pending")).toHaveTextContent("true");
+
+    await act(async () => {
+      fontsResolve([]);
+    });
+    expect(screen.getByTestId("pending")).toHaveTextContent("true");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    expect(renderPhotoMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("pending")).toHaveTextContent("false");
   });
 });
