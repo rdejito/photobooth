@@ -1,66 +1,12 @@
 import { FRAMES, frameBorderWidth } from "../../lib/constants.js";
 import { renderPhoto } from "../PhotoRenderer.js";
-import { clearBackgroundCache, fontStack, fontsForFrame } from "../frames/shared.js";
-
-/**
- * Canvas stub covering every 2D API the frame renderers touch, including
- * Path2D-free paths, gradients, shadows and offscreen background caching.
- */
-function createContext() {
-  const gradient = { addColorStop: vi.fn() };
-  return {
-    clearRect: vi.fn(),
-    fillRect: vi.fn(),
-    strokeRect: vi.fn(),
-    fill: vi.fn(),
-    stroke: vi.fn(),
-    drawImage: vi.fn(),
-    save: vi.fn(),
-    restore: vi.fn(),
-    translate: vi.fn(),
-    rotate: vi.fn(),
-    scale: vi.fn(),
-    setTransform: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    lineTo: vi.fn(),
-    arcTo: vi.fn(),
-    arc: vi.fn(),
-    ellipse: vi.fn(),
-    quadraticCurveTo: vi.fn(),
-    bezierCurveTo: vi.fn(),
-    closePath: vi.fn(),
-    clip: vi.fn(),
-    fillText: vi.fn(),
-    measureText: vi.fn((text) => ({ width: String(text).length * 10 })),
-    setLineDash: vi.fn(),
-    createLinearGradient: vi.fn(() => gradient),
-    createRadialGradient: vi.fn(() => gradient),
-    fillStyle: "",
-    strokeStyle: "",
-    lineWidth: 1,
-    font: "",
-    textAlign: "",
-    textBaseline: "",
-    shadowColor: "",
-    shadowBlur: 0,
-    shadowOffsetX: 0,
-    shadowOffsetY: 0,
-    lineJoin: "",
-    lineCap: "",
-    globalAlpha: 1,
-    globalCompositeOperation: "source-over",
-  };
-}
-
-function createCanvas() {
-  return {
-    width: 0,
-    height: 0,
-    getContext: createContext,
-    toDataURL: vi.fn(() => "data:image/png;base64,frame"),
-  };
-}
+import {
+  clearBackgroundCache,
+  fontStack,
+  formatFrameDate,
+  fontsForFrame,
+} from "../frames/shared.js";
+import { createCanvas, createContext } from "./frameRenderStub.js";
 
 describe("frame text layout", () => {
   let contexts;
@@ -171,11 +117,20 @@ describe("frame text layout", () => {
     for (const [text] of eventCalls) {
       expect(String(text).length * 10).toBeLessThanOrEqual(340);
     }
+    if (frameKey === "pop" || frameKey === "blush") {
+      // The pill (text plus 14px padding per side) must stay on-canvas:
+      // its center is clamped from the truncated text, not the original.
+      const [text, x] = eventCalls[0];
+      const halfPill = (String(text).length * 10) / 2 + 14;
+      expect(x - halfPill).toBeGreaterThanOrEqual(0);
+      expect(x + halfPill).toBeLessThanOrEqual(340);
+    }
   });
 
   it("keeps the steampunk vertical date on-canvas", () => {
     const canvas = createCanvas();
     const context = createContext();
+    const takenAt = new Date("2026-09-15T00:00:00Z");
 
     renderPhoto({
       canvas,
@@ -183,15 +138,45 @@ describe("frame text layout", () => {
       participants: [],
       frame: "steampunk",
       layout: "single-vertical",
-      frameOptions: { eventName: "" },
+      frameOptions: { takenAt, eventName: "" },
     });
 
     const dateCall = contexts
       .flatMap((ctx) => ctx.fillText.mock.calls)
-      .find(([text]) => /^\d{2} \w{3} \d{4}$/.test(String(text)));
+      .find(([text]) => String(text) === formatFrameDate(takenAt));
     expect(dateCall).toBeDefined();
     const [text, x] = dateCall;
     expect(x - (String(text).length * 10) / 2).toBeGreaterThanOrEqual(0);
+  });
+
+  it("does not paint the arcade horizontal event over the date", () => {
+    const canvas = createCanvas();
+    const context = createContext();
+
+    renderPhoto({
+      canvas,
+      context,
+      participants: [],
+      frame: "arcade",
+      layout: "single-horizontal",
+      frameOptions: { eventName: "Birthday Party" },
+    });
+
+    const calls = contexts.flatMap((ctx) => ctx.fillText.mock.calls);
+    const footerCall = calls.find(([text]) => String(text).includes("PHOTO PARTY"));
+    const eventCall = calls.find(([text]) => String(text).includes("Birthday Party"));
+    expect(footerCall).toBeDefined();
+    expect(eventCall).toBeDefined();
+    if (footerCall !== eventCall) {
+      const [footerText, footerX] = footerCall;
+      const [eventText, eventX] = eventCall;
+      const footerHalf = (String(footerText).length * 10) / 2;
+      const eventHalf = (String(eventText).length * 10) / 2;
+      const overlaps =
+        eventX - eventHalf < footerX + footerHalf &&
+        footerX - footerHalf < eventX + eventHalf;
+      expect(overlaps).toBe(false);
+    }
   });
 
   it("applies the film strip tilt exactly once", () => {

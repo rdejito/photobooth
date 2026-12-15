@@ -42,8 +42,9 @@ export function drawAssignments(context, anchors, labels, palette, ink, layout, 
     fillColor: palette.accent,
   });
   if (labels.hasEvent) {
-    drawOutlinedPill(context, clampTextToWidth(context, labels.event, textBudget), {
-      x: clampX(anchors.event.x, labels.event),
+    const eventText = clampTextToWidth(context, labels.event, textBudget);
+    drawOutlinedPill(context, eventText, {
+      x: clampX(anchors.event.x, eventText),
       y: anchors.event.y,
       font: labelFont,
       textColor: ink,

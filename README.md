@@ -205,6 +205,7 @@ photobooth/
 │   │   │   ├── designUnits.test.js
 │   │   │   ├── frameLabels.test.js
 │   │   │   ├── frameRegistry.test.js
+│   │   │   ├── frameRenderStub.js
 │   │   │   ├── frameText.test.js
 │   │   │   ├── frameThumbnail.test.js
 │   │   │   ├── groupShot.test.js

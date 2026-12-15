@@ -106,13 +106,30 @@ export function renderArcade(canvas, context, participants, options = {}) {
   context.fillStyle = "#ffcc67";
   context.font = "bold 13px 'Courier New', monospace";
   context.textAlign = "center";
-  context.fillText(`PHOTO PARTY  ·  ${labels.date}`, width / 2, anchors.date.y);
-  if (labels.hasEvent) {
-    context.fillStyle = MAGENTA;
-    context.fillText(
-      clampTextToWidth(context, labels.event, width - 48),
-      anchors.event.x,
-      anchors.event.y,
+  const footerText = `PHOTO PARTY  ·  ${labels.date}`;
+  if (layout === "single-horizontal" && labels.hasEvent) {
+    // The date and event anchors share this row, so combine them into one
+    // clamped line instead of painting over each other.
+    const prefix = `${footerText}  ·  `;
+    const clampedEvent = clampTextToWidth(
+      context,
+      labels.event,
+      width - 48 - context.measureText(prefix).width,
     );
+    context.fillText(
+      clampedEvent ? `${prefix}${clampedEvent}` : footerText,
+      width / 2,
+      anchors.date.y,
+    );
+  } else {
+    context.fillText(footerText, width / 2, anchors.date.y);
+    if (labels.hasEvent) {
+      context.fillStyle = MAGENTA;
+      context.fillText(
+        clampTextToWidth(context, labels.event, width - 48),
+        anchors.event.x,
+        anchors.event.y,
+      );
+    }
   }
 }
