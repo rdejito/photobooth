@@ -65,6 +65,30 @@ describe("usePeerRoom create gate", () => {
     expect(readRejoinSession()).toBeNull();
   });
 
+  it("retires the guest record even when the superseding create fails on camera", async () => {
+    saveRejoinSession("OTHER1", "device-7", "token-7");
+    const guestGate = deferred();
+    const blocked = Object.assign(new Error("blocked"), { name: "NotAllowedError" });
+    let gumCalls = 0;
+    const getUserMedia = vi.fn(() => {
+      gumCalls += 1;
+      return gumCalls === 1 ? guestGate.promise : Promise.reject(blocked);
+    });
+    setGetUserMedia(getUserMedia);
+    render(<Harness />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("create-room"));
+    });
+
+    expect(readRejoinSession()).toBeNull();
+
+    await act(async () => {
+      guestGate.resolve(streamMock);
+    });
+    expect(readRejoinSession()).toBeNull();
+  });
+
   it("ignores a second create while the first is still waiting on the camera", async () => {
     const gate = deferred();
     const getUserMedia = vi.fn(() => gate.promise);

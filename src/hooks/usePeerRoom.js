@@ -44,14 +44,7 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
         sessionRef.current.destroy();
         sessionRef.current = null;
       }
-      if (role === "guest") {
-        saveRejoinSession(room, deviceId, rejoinToken);
-      } else {
-        // Hosting owns no guest recovery record: retire any saved one (e.g.
-        // from a superseded guest auto-rejoin) so a reload cannot silently
-        // rejoin the old guest room instead of returning to the join screen.
-        clearRejoinSession();
-      }
+      if (role === "guest") saveRejoinSession(room, deviceId, rejoinToken);
       session = new PeerRoomSession({
         stream,
         deviceId,
@@ -148,6 +141,10 @@ export function usePeerRoom({ onPhoto, onCountdown }) {
     ) {
       return;
     }
+    // Choosing to host retires any saved guest recovery record (e.g. from a
+    // superseded auto-rejoin) before the camera request, so even a failed
+    // camera attempt cannot leave a reload to silently rejoin that room.
+    clearRejoinSession();
     setRoomInput(room);
     setRoomCode(room);
     setCallStatus(`Opening photobooth "${room}"...`);
