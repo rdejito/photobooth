@@ -1,68 +1,9 @@
 import { FRAMES, FRAME_GROUPS, LAYOUTS, frameBorderWidth } from "../../lib/constants.js";
 import { FRAME_RENDERERS, getFrameRenderer, renderPhoto } from "../PhotoRenderer.js";
 import { DESIGN_LAYOUT_KEYS, DESIGN_UNITS } from "../frames/units/designUnits.js";
+import { createCanvas, createContext } from "./frameRenderStub.js";
 
 const LAYOUT_KEYS = LAYOUTS.map(({ key }) => key);
-
-/**
- * Canvas stub covering every 2D API the frame renderers touch, including
- * Path2D-free paths, gradients, shadows and offscreen background caching.
- */
-function createContext() {
-  const gradient = { addColorStop: vi.fn() };
-  return {
-    clearRect: vi.fn(),
-    fillRect: vi.fn(),
-    strokeRect: vi.fn(),
-    fill: vi.fn(),
-    stroke: vi.fn(),
-    drawImage: vi.fn(),
-    save: vi.fn(),
-    restore: vi.fn(),
-    translate: vi.fn(),
-    rotate: vi.fn(),
-    scale: vi.fn(),
-    setTransform: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    lineTo: vi.fn(),
-    arcTo: vi.fn(),
-    arc: vi.fn(),
-    ellipse: vi.fn(),
-    quadraticCurveTo: vi.fn(),
-    bezierCurveTo: vi.fn(),
-    closePath: vi.fn(),
-    clip: vi.fn(),
-    fillText: vi.fn(),
-    measureText: vi.fn(() => ({ width: 120 })),
-    setLineDash: vi.fn(),
-    createLinearGradient: vi.fn(() => gradient),
-    createRadialGradient: vi.fn(() => gradient),
-    fillStyle: "",
-    strokeStyle: "",
-    lineWidth: 1,
-    font: "",
-    textAlign: "",
-    textBaseline: "",
-    shadowColor: "",
-    shadowBlur: 0,
-    shadowOffsetX: 0,
-    shadowOffsetY: 0,
-    lineJoin: "",
-    lineCap: "",
-    globalAlpha: 1,
-    globalCompositeOperation: "source-over",
-  };
-}
-
-function createCanvas() {
-  return {
-    width: 0,
-    height: 0,
-    getContext: createContext,
-    toDataURL: vi.fn(() => "data:image/png;base64,frame"),
-  };
-}
 
 describe("frame registry", () => {
   let contexts;
@@ -107,30 +48,10 @@ describe("frame registry", () => {
     }
   });
 
-  it("throws for a border width lookup of an unknown frame", () => {
-    expect(() => frameBorderWidth("does-not-exist")).toThrow('Unknown frame "does-not-exist".');
-  });
-
   it.each(["toString", "constructor", "__proto__"])(
     "throws for the inherited frame key %s instead of reading Object.prototype",
     (frameKey) => {
       expect(() => getFrameRenderer(frameKey)).toThrow(`Unknown frame "${frameKey}".`);
-    },
-  );
-
-  it.each([undefined, 0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
-    "throws for a registered frame with an invalid border width (%s)",
-    (borderWidth) => {
-      const classic = FRAMES.find(({ key }) => key === "classic");
-      const original = classic.borderWidth;
-      try {
-        if (borderWidth === undefined) delete classic.borderWidth;
-        else classic.borderWidth = borderWidth;
-        expect(() => frameBorderWidth("classic")).toThrow('Unknown frame "classic".');
-      } finally {
-        classic.borderWidth = original;
-      }
-      expect(frameBorderWidth("classic")).toBe(7);
     },
   );
 

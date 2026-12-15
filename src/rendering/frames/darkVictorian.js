@@ -6,6 +6,7 @@ import {
   roundedRectPath,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -207,7 +208,11 @@ export function renderDarkVictorian(canvas, context, participants, options = {})
   context.fillText(labels.date, anchors.date.x, anchors.date.y);
   if (labels.hasEvent) {
     context.fillStyle = TEXT;
-    context.fillText(labels.event, anchors.event.x, anchors.event.y);
+    context.fillText(
+      clampTextToWidth(context, labels.event, designWidth - 48),
+      anchors.event.x,
+      anchors.event.y,
+    );
   }
   context.restore();
 }

@@ -6,6 +6,7 @@ import {
   roundedRectPath,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -197,11 +198,21 @@ export function renderSteampunk(canvas, context, participants, options = {}) {
   });
   context.font = `400 18px ${fontStack("specialElite")}`;
   context.fillStyle = BRASS;
-  // Kept clear of the cropped gear in the bottom-right corner.
-  context.fillText(labels.date, anchors.date.x - 120, anchors.date.y);
+  // Kept clear of the cropped gear in the bottom-right corner, but clamped
+  // so the centered date never crosses the left edge on narrow layouts.
+  const dateHalf = context.measureText(labels.date).width / 2;
+  const dateX = Math.min(
+    Math.max(anchors.date.x - 120, dateHalf + 12),
+    designWidth - dateHalf - 12,
+  );
+  context.fillText(labels.date, dateX, anchors.date.y);
   if (labels.hasEvent) {
     context.fillStyle = TEXT;
-    context.fillText(labels.event, anchors.event.x, anchors.event.y);
+    context.fillText(
+      clampTextToWidth(context, labels.event, designWidth - 48),
+      anchors.event.x,
+      anchors.event.y,
+    );
   }
   context.restore();
 }

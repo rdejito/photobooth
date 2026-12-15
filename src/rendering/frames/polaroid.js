@@ -6,6 +6,7 @@ import {
   roundedRectPath,
 } from "./units.js";
 import {
+  clampTextToWidth,
   getCachedBackground,
   normalizeParticipants,
   resolveFrameLabels,
@@ -92,6 +93,6 @@ export function renderPolaroid(canvas, context, participants, options = {}) {
   context.fillText(labels.date, width / 2, anchors.date.y);
   if (labels.hasEvent) {
     context.font = "italic 18px Georgia, serif";
-    context.fillText(labels.event, width / 2, anchors.event.y);
+    context.fillText(clampTextToWidth(context, labels.event, width - 48), width / 2, anchors.event.y);
   }
 }

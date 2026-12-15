@@ -2,7 +2,7 @@
  * Foreground copy painters for the Pop family: the offset-shadow title and the
  * date / event pills that sit in the frame margins.
  */
-import { drawOutlinedPill, fontStack } from "../shared.js";
+import { clampTextToWidth, drawOutlinedPill, fontStack } from "../shared.js";
 
 /** Draws the title with a hard offset shadow (no blur). */
 export function drawTitle(context, anchors, palette, ink) {
@@ -28,8 +28,11 @@ export function drawAssignments(context, anchors, labels, palette, ink, layout, 
     // Keep the pill fully inside the frame, clear of the film-hole dashes.
     return Math.min(Math.max(x, half + 28), bounds.width - half - 28);
   };
-  const dateText = `DATE ${labels.date}`;
   context.font = labelFont;
+  // Truncate to what the pill can hold inside the frame; pill padding and
+  // the clampX margin come on top of the text width.
+  const textBudget = bounds.width - 84;
+  const dateText = clampTextToWidth(context, `DATE ${labels.date}`, textBudget);
   drawOutlinedPill(context, dateText, {
     x: clampX(anchors.date.x, dateText),
     y: anchors.date.y,
@@ -39,8 +42,9 @@ export function drawAssignments(context, anchors, labels, palette, ink, layout, 
     fillColor: palette.accent,
   });
   if (labels.hasEvent) {
-    drawOutlinedPill(context, labels.event, {
-      x: clampX(anchors.event.x, labels.event),
+    const eventText = clampTextToWidth(context, labels.event, textBudget);
+    drawOutlinedPill(context, eventText, {
+      x: clampX(anchors.event.x, eventText),
       y: anchors.event.y,
       font: labelFont,
       textColor: ink,

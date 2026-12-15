@@ -11,6 +11,7 @@ import {
   getTemplateAnchors,
 } from "../units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -146,9 +147,17 @@ export function renderScrapbook(canvas, context, participants, options = {}) {
   context.font = `400 18px ${fontStack("specialElite")}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  const tagText = labels.hasEvent ? `${labels.date}   ${labels.event}` : labels.date;
+  const dateAndSep = `${labels.date}   `;
+  const clampedEvent = labels.hasEvent
+    ? clampTextToWidth(
+        context,
+        labels.event,
+        designWidth - 48 - 44 - context.measureText(dateAndSep).width,
+      )
+    : "";
+  const tagText = clampedEvent ? `${dateAndSep}${clampedEvent}` : labels.date;
   const tagWidth = Math.min(
-    designWidth - 40,
+    designWidth - 48,
     Math.max(180, context.measureText(tagText).width + 44),
   );
   const tagX = Math.min(

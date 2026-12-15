@@ -5,6 +5,7 @@ import {
   getTemplateAnchors,
 } from "./units.js";
 import {
+  clampTextToWidth,
   fontStack,
   getCachedBackground,
   normalizeParticipants,
@@ -103,11 +104,17 @@ export function renderClassic(canvas, context, participants, options = {}) {
     });
   });
 
-  const footer = [labels.date, labels.hasEvent ? labels.event : ""]
-    .filter(Boolean)
-    .join("  ·  ");
   context.fillStyle = FOOTER_INK;
   context.font = `italic ${Math.round(anchors.title.size / 2)}px Georgia, serif`;
   context.textAlign = "center";
+  const footerPrefix = `${labels.date}  ·  `;
+  const clampedEvent = labels.hasEvent
+    ? clampTextToWidth(
+        context,
+        labels.event,
+        width - 48 - context.measureText(footerPrefix).width,
+      )
+    : "";
+  const footer = clampedEvent ? `${footerPrefix}${clampedEvent}` : labels.date;
   context.fillText(footer, width / 2, anchors.date.y);
 }
