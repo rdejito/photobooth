@@ -175,3 +175,16 @@ export const waitingBannerStyles = {
 export const waitingBannerIconStyles = {
   color: "#e9a77f",
 };
+
+/** Visually hidden persistent live region carrying the banner message. */
+export const waitingBannerStatusStyles = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};

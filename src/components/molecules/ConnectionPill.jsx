@@ -27,7 +27,7 @@ export default function ConnectionPill({ connected, count }) {
         glowColor="rgba(233,182,154,0.5)"
       />
       {count <= 1 ? "Waiting for guests" : `${count} of 4 in the booth`}
-      <Box component="span" sx={connectionPillStatusStyles}>
+      <Box component="span" role="status" sx={connectionPillStatusStyles}>
         {connected ? "Connected" : "Not connected yet"}
       </Box>
     </Box>

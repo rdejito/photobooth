@@ -103,16 +103,23 @@ export default function BoothTemplate({
     setCopyStatus("");
   }, [roomCode]);
 
-  // Clipboard copy needs a status line on success or failure.
+  // Clipboard copy needs a status line on success or failure. Each result
+  // is announced by clearing the status first and setting it next frame, so
+  // a repeated identical result (Copied again) still mutates the live region.
   const copyRoomCode = async () => {
     const requestedCode = roomCode;
+    const announce = (text) => {
+      if (currentRoomCodeRef.current !== requestedCode) return;
+      setCopyStatus("");
+      requestAnimationFrame(() => {
+        if (currentRoomCodeRef.current === requestedCode) setCopyStatus(text);
+      });
+    };
     try {
       await navigator.clipboard.writeText(requestedCode);
-      if (currentRoomCodeRef.current === requestedCode) setCopyStatus("Copied");
+      announce("Copied");
     } catch {
-      if (currentRoomCodeRef.current === requestedCode) {
-        setCopyStatus("Copy failed — select the code and copy it manually.");
-      }
+      announce("Copy failed — select the code and copy it manually.");
     }
   };
 
