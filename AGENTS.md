@@ -42,8 +42,10 @@ role. All 31 source components under `src/components`, `src/templates` and
 ### Frames
 
 A frame is authored once in fixed design units per layout and drawn at
-exactly that size as the output canvas (there is no scaling transform), so
-one template serves every theme. Draw order is fixed: background and decoration first, photos
+exactly that size (there is no scaling transform): burst captures use the
+design-size canvas as the output directly, while single captures draw the
+same frame and aspect-fit it into the inset layout canvas. One template
+serves every theme either way. Draw order is fixed: background and decoration first, photos
 clipped into their slots next, then only the foreground pieces that sit on
 frame edges. Frames encode as JPEG to stay inside the transfer limit.
 

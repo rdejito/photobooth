@@ -305,7 +305,9 @@ photobooth/
 
 Every frame — including the Original set and Film — is authored in fixed design
 units (horizontal 1280×360, vertical 340×1090, grid 720×696) and drawn at
-exactly that size, so one template serves every theme for a layout. Frames draw
+exactly that size — burst captures use it as the output directly, single
+captures aspect-fit it into the inset layout canvas — so one template
+serves every theme for a layout. Frames draw
 background and decoration first, then photos clipped to their slots, then only
 the foreground items that sit on frame edges — nothing decorative covers a
 photo. Frames encode as JPEG (the output would otherwise exceed PhotoTransfer's

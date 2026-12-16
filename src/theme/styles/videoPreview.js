@@ -1,3 +1,5 @@
+import { PHONE } from "../breakpoints.js";
+
 /**
  * MUI styles for a single participant camera tile (VideoPreview): the tile
  * frame, the mirrored video, the connecting/off placeholder and the name label.
@@ -16,7 +18,7 @@ export const videoPreviewStyles = {
     boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.11)",
     background:
       "radial-gradient(ellipse at 50% 40%, rgba(136,111,136,0.16), transparent 62%), #15131d",
-    "@media (max-width: 640px)": { borderRadius: "8px" },
+    [PHONE]: { borderRadius: "8px" },
   },
   video: {
     position: "absolute",
@@ -84,7 +86,7 @@ export const videoPreviewStyles = {
     color: "#fffaf7",
     fontSize: 11,
     backdropFilter: "blur(8px)",
-    "@media (max-width: 640px)": {
+    [PHONE]: {
       right: 0.625,
       bottom: 0.625,
       left: 0.625,
