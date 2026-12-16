@@ -10,4 +10,5 @@ export const flashOverlayStyles = {
   pointerEvents: "none",
   zIndex: 99,
   transition: "opacity .4s",
+  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
 };

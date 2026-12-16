@@ -84,6 +84,7 @@ export const joinCreateButtonStyles = {
   color: "#ffffff",
   backgroundColor: "primary.dark",
   "&:hover": { backgroundColor: "#9d174d" },
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
 };
 
 export const joinSubmitButtonStyles = {
@@ -92,6 +93,7 @@ export const joinSubmitButtonStyles = {
   color: "#1e293b",
   backgroundColor: "#ffffff",
   "&:hover": { borderColor: "#cbd5e1", backgroundColor: "#f8fafc" },
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
 };
 
 export const joinStatusStyles = {

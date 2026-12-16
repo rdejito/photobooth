@@ -1,8 +1,10 @@
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import GalleryCard from "../molecules/GalleryCard.jsx";
+import ConfirmDialog from "../molecules/ConfirmDialog.jsx";
 import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
 
 /**
@@ -16,7 +18,10 @@ import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
  * @param {() => void} props.onClose - Closes the parent dialog.
  */
 export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onClose }) {
+  const [pendingDelete, setPendingDelete] = useState(null);
+
   return (
+    <>
     <Box sx={galleryPanelStyles.wrapper}>
       {/* MUI copies the dialog's aria-labelledby onto DialogTitle, so give the
           header a distinct id; the h2 below is the dialog's accessible name. */}
@@ -66,11 +71,23 @@ export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onCl
               key={photo.id}
               photo={photo}
               onDownload={downloadPhoto}
-              onDelete={deletePhoto}
+              onDelete={() => setPendingDelete(photo)}
             />
           ))}
         </Box>
       )}
     </Box>
+    <ConfirmDialog
+      open={pendingDelete !== null}
+      title="Delete this photo?"
+      body="This removes the snapshot from your gallery on this device. This can't be undone."
+      confirmLabel="Delete"
+      onConfirm={() => {
+        deletePhoto(pendingDelete.id);
+        setPendingDelete(null);
+      }}
+      onCancel={() => setPendingDelete(null)}
+    />
+    </>
   );
 }

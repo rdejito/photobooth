@@ -78,7 +78,7 @@ export default function CameraStage({
           totalShots={totalShots}
         />
       )}
-      {callStatus ? <WaitingBanner message={callStatus} /> : null}
+      <WaitingBanner message={callStatus} />
     </Box>
   );
 }

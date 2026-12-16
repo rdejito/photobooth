@@ -36,8 +36,8 @@ export const framePickerStyles = {
   note: {
     mt: 1,
     mb: 0,
-    color: "rgba(255,250,247,0.48)",
-    fontSize: 10,
+    color: "rgba(255,250,247,0.55)",
+    fontSize: 11,
     [PHONE]: { fontSize: 11 },
   },
 };
@@ -55,7 +55,7 @@ export const frameGroupTabsStyles = {
     border: "1px solid rgba(255,255,255,0.12)",
     borderRadius: "99px !important",
     color: "rgba(255,250,247,0.72)",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: 600,
     textTransform: "none",
     "&.Mui-selected": {

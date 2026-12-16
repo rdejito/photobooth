@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -5,6 +6,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ActionButton from "../atoms/ActionButton.jsx";
+import ConfirmDialog from "../molecules/ConfirmDialog.jsx";
 import FramePicker from "./FramePicker.jsx";
 import LayoutPicker from "./LayoutPicker.jsx";
 import { downloadDataUrl, littleMomentsFilename } from "../../lib/download.js";
@@ -65,15 +67,12 @@ export default function PhotoPreview({
     downloadDataUrl(imageData, littleMomentsFilename(Date.now()));
   };
 
-  const requestClose = (event, reason) => {
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+
+  const requestClose = () => {
     if (canCustomize && !photoPending) {
-      const confirmed = window.confirm(
-        "Discard this photo? You haven't saved it yet.",
-      );
-      if (!confirmed) {
-        event?.preventDefault?.();
-        return;
-      }
+      setDiscardConfirmOpen(true);
+      return;
     }
     hidePreview();
   };
@@ -146,6 +145,17 @@ export default function PhotoPreview({
           </Box>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={discardConfirmOpen}
+        title="Discard this photo?"
+        body="You haven't saved it yet."
+        confirmLabel="Discard"
+        onConfirm={() => {
+          setDiscardConfirmOpen(false);
+          hidePreview();
+        }}
+        onCancel={() => setDiscardConfirmOpen(false)}
+      />
     </>
   );
 }

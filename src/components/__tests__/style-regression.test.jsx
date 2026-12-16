@@ -1,5 +1,10 @@
 import fs from "node:fs/promises";
-import { actionButtonVariants } from "../../theme/styles/actionButton.js";
+import {
+  actionButtonBaseStyles,
+  actionButtonVariants,
+} from "../../theme/styles/actionButton.js";
+import { flashOverlayStyles } from "../../theme/styles/flashOverlay.js";
+import { optionButtonStyles } from "../../theme/styles/pickerOptionButton.js";
 import { cameraStageStyles } from "../../theme/styles/cameraStage.js";
 import { boothWorkspaceStyles } from "../../theme/styles/boothTemplate.js";
 import { photoControlsPanelStyles } from "../../theme/styles/photoControls.js";
@@ -109,5 +114,23 @@ describe("booth button theme regression", () => {
 
   it("never lets a dock label wrap beside its icon", () => {
     expect(photoControlsPanelStyles["& .MuiButton-root"].whiteSpace).toBe("nowrap");
+  });
+});
+
+describe("reduced motion and focus visibility", () => {
+  const reduceMotion = "@media (prefers-reduced-motion: reduce)";
+
+  it("disables transitions under prefers-reduced-motion", () => {
+    expect(flashOverlayStyles[reduceMotion].transition).toBe("none");
+    expect(actionButtonBaseStyles[reduceMotion].transition).toBe("none");
+    const picker = optionButtonStyles(false, false);
+    expect(picker[reduceMotion].transition).toBe("none");
+    expect(picker[reduceMotion]["&:hover"].transform).toBe("none");
+  });
+
+  it("gives shared buttons a visible focus ring", () => {
+    const ring = { outline: "2px solid currentColor", outlineOffset: 2 };
+    expect(actionButtonBaseStyles["&:focus-visible"]).toEqual(ring);
+    expect(optionButtonStyles(false, false)["&:focus-visible"]).toEqual(ring);
   });
 });

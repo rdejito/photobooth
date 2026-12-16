@@ -62,10 +62,10 @@ export const boothIntroStyles = {
   kicker: {
     mb: 1,
     color: "#e9b69a",
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: 700,
     letterSpacing: 1.8,
-    [PHONE]: { mb: 0.5, fontSize: 8 },
+    [PHONE]: { mb: 0.5, fontSize: 11 },
     [SHORT_LANDSCAPE]: { display: "none" },
   },
   title: {
@@ -111,7 +111,7 @@ export const roomCodeCardStyles = {
   border: "1px solid rgba(255,255,255,0.11)",
   borderRadius: "13px",
   backgroundColor: "rgba(255,255,255,0.045)",
-  "& > span": { color: "#e9b69a", fontSize: 8, fontWeight: 700, letterSpacing: 1.5 },
+  "& > span": { color: "#e9b69a", fontSize: 11, fontWeight: 700, letterSpacing: 1.5 },
   "& > strong": {
     color: "#fffaf7",
     fontFamily: 'Georgia, "Times New Roman", serif',
@@ -120,7 +120,7 @@ export const roomCodeCardStyles = {
     letterSpacing: 3,
     userSelect: "all",
   },
-  "& > small": { color: "rgba(255,250,247,0.48)", fontSize: 9 },
+  "& > small": { color: "rgba(255,250,247,0.55)", fontSize: 11 },
   "& .MuiButton-root": {
     alignSelf: "flex-start",
     mt: 0.25,
@@ -130,7 +130,7 @@ export const roomCodeCardStyles = {
     borderRadius: "7px",
     backgroundColor: "rgba(233,182,154,0.09)",
     color: "#f0c4a8",
-    fontSize: 9,
+    fontSize: 11,
     "&:disabled": { cursor: "default", opacity: 0.5 },
   },
   [PHONE]: {
@@ -140,10 +140,10 @@ export const roomCodeCardStyles = {
     px: 1.125,
     py: 0.875,
     borderRadius: "12px",
-    "& > span": { fontSize: 7 },
+    "& > span": { fontSize: 11 },
     "& > strong": { fontSize: 17 },
     "& > small": { display: "none" },
-    "& .MuiButton-root": { mt: 0.125, px: 0.75, py: 0.375, fontSize: 8 },
+    "& .MuiButton-root": { mt: 0.125, px: 0.75, py: 0.375, fontSize: 11 },
   },
   [PHONE_PORTRAIT]: {
     display: "grid",
@@ -155,7 +155,7 @@ export const roomCodeCardStyles = {
     rowGap: 0.125,
     px: 1.25,
     py: 0.875,
-    "& > span": { gridColumn: 1, gridRow: 1, fontSize: 8 },
+    "& > span": { gridColumn: 1, gridRow: 1, fontSize: 11 },
     "& > strong": { gridColumn: 1, gridRow: 2, fontSize: 21, letterSpacing: 2 },
     "& > small": { display: "none" },
     "& .MuiButton-root": {
@@ -176,7 +176,7 @@ export const roomCodeCardStyles = {
     px: 0.875,
     py: 0.75,
     borderRadius: "12px",
-    "& > span": { fontSize: 7 },
+    "& > span": { fontSize: 11 },
     "& > strong": { fontSize: 15 },
     "& > small": { display: "none" },
     "& .MuiButton-root": {
@@ -184,7 +184,25 @@ export const roomCodeCardStyles = {
       minHeight: 40,
       px: 0.75,
       py: 0.5,
-      fontSize: 10,
+      fontSize: 11,
     },
   },
+};
+
+/** Focus ring for the room-code copy button. */
+export const roomCodeCopyButtonStyles = {
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+};
+
+/** Visually hidden live region announcing the copy-code result. */
+export const roomCodeCopyStatusStyles = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
 };

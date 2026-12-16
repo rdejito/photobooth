@@ -18,6 +18,7 @@ export default function StatusDot({ size = 7, color, glowColor, className, sx })
   return (
     <Box
       component="span"
+      aria-hidden="true"
       className={className}
       sx={{
         width: size,

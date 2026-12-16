@@ -28,6 +28,11 @@ export function optionButtonStyles(selected, compact) {
       backgroundColor: selected ? "rgba(233,167,127,0.16)" : "rgba(255,255,255,0.075)",
       transform: "translateY(-1px)",
     },
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+      "&:hover": { transform: "none" },
+    },
     [PHONE]: { minHeight: 44, fontSize: 11 },
   };
 }

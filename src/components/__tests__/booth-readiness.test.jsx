@@ -53,13 +53,19 @@ describe("booth readiness states", () => {
 });
 
 describe("booth status copy", () => {
-  it("uses the head count as the header pill's only message", () => {
-    const { rerender } = render(<ConnectionPill connected={false} count={1} />);
+  it("uses the head count as the header pill's only visible message", () => {
+    const { rerender, container } = render(<ConnectionPill connected={false} count={1} />);
     expect(screen.getByText("Waiting for guests")).toBeInTheDocument();
     expect(screen.queryByText(/share your code/i)).not.toBeInTheDocument();
+    // Connection state is not colour-only: it is also in the pill's text.
+    expect(container.textContent).toContain("Not connected yet");
+    expect(screen.getByRole("status")).toHaveTextContent("Not connected yet");
 
     rerender(<ConnectionPill connected count={2} />);
     expect(screen.getByText("2 of 4 in the booth")).toBeInTheDocument();
+    expect(container.textContent).toContain("Connected");
+    expect(screen.getByRole("status")).toHaveTextContent("Connected");
+    expect(container.textContent).not.toContain("Not connected");
   });
 
   it("floats a notice over the stage only when there is one", () => {
@@ -74,10 +80,14 @@ describe("booth status copy", () => {
     const { rerender } = render(<CameraStage {...stageProps} callStatus="" />);
 
     expect(screen.queryByText(/share the photobooth code/i)).not.toBeInTheDocument();
+    // The live region is mounted (empty) before the first message arrives,
+    // so the opening announcement is not inserted with its region.
+    expect(screen.getByRole("status")).toHaveTextContent("");
 
     rerender(
       <CameraStage {...stageProps} callStatus="The room creator ended the photobooth." />,
     );
-    expect(screen.getByText(/room creator ended/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/room creator ended/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole("status")).toHaveTextContent(/room creator ended/i);
   });
 });

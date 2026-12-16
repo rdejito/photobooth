@@ -1,7 +1,11 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import { roomCodeCardStyles } from "../../theme/styles/boothIntro.js";
+import {
+  roomCodeCardStyles,
+  roomCodeCopyButtonStyles,
+  roomCodeCopyStatusStyles,
+} from "../../theme/styles/boothIntro.js";
 
 /**
  * RoomCodeCard — the booth intro's shareable code card with its copy button.
@@ -19,9 +23,18 @@ export default function RoomCodeCard({ roomCode, copyStatus, onCopy }) {
       <Typography component="span">PHOTOBOOTH CODE</Typography>
       <Typography component="strong">{roomCode || "------"}</Typography>
       <Typography component="small">Invite up to three guests</Typography>
-      <Button type="button" variant="outlined" onClick={onCopy} disabled={!roomCode}>
+      <Button
+        type="button"
+        variant="outlined"
+        onClick={onCopy}
+        disabled={!roomCode}
+        sx={roomCodeCopyButtonStyles}
+      >
         {copyStatus || "Copy code"}
       </Button>
+      <Typography component="span" role="status" sx={roomCodeCopyStatusStyles}>
+        {copyStatus}
+      </Typography>
     </Box>
   );
 }
