@@ -1,10 +1,10 @@
 /**
  * Design-unit geometry shared by every themed frame renderer.
  *
- * A themed frame is authored once in fixed "design units" per layout and then
- * scaled to the real canvas by a single context transform. Keeping the geometry
- * here means one template works at every output resolution, and every theme
- * decorates the same four slot rectangles.
+ * A themed frame is authored once in fixed "design units" per layout, and
+ * the design size is the output canvas size: renderers set the canvas to
+ * exactly these dimensions (there is no scaling transform), so every theme
+ * decorates the same four slot rectangles at that fixed resolution.
  */
 
 /** Canvas size, in design units, for each supported photo layout. */

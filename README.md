@@ -89,8 +89,7 @@ The codebase follows Atomic Design: components live in `atoms`, `molecules`,
 `organisms`, `templates` and `pages` under `src/components`, and everything on
 screen is composed bottom-up from there. Long MUI style objects live in
 `src/theme/styles/<name>.js` so components stay under 250 lines. Colours are
-currently written literally in those modules; `src/theme/tokens.js` is an
-unused legacy module.
+currently written literally in those modules.
 
 ```
 photobooth/
@@ -298,7 +297,6 @@ photobooth/
 │       │   ├── pickerOptionButton.js
 │       │   ├── siteNav.js
 │       │   └── videoPreview.js
-│       └── tokens.js
 ├── vite.config.js
 └── vitest.config.js
 ```
@@ -306,8 +304,8 @@ photobooth/
 ### Frames
 
 Every frame — including the Original set and Film — is authored in fixed design
-units (horizontal 1280×360, vertical 340×1090, grid 720×696) and scaled to the
-output canvas, so one template serves every layout and resolution. Frames draw
+units (horizontal 1280×360, vertical 340×1090, grid 720×696) and drawn at
+exactly that size, so one template serves every theme for a layout. Frames draw
 background and decoration first, then photos clipped to their slots, then only
 the foreground items that sit on frame edges — nothing decorative covers a
 photo. Frames encode as JPEG (the output would otherwise exceed PhotoTransfer's
