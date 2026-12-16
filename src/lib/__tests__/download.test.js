@@ -29,6 +29,19 @@ describe("downloadDataUrl", () => {
     expect(document.body.contains(element)).toBe(false);
   });
 
+  it("removes the anchor and propagates when click() throws", () => {
+    let element;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click() {
+      element = this;
+      throw new Error("click failed");
+    });
+
+    expect(() =>
+      downloadDataUrl("data:image/png;base64,iVBORw0KGgo=", "x.jpg"),
+    ).toThrow("click failed");
+    expect(document.body.contains(element)).toBe(false);
+  });
+
   it("does nothing for an empty data URL", () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 

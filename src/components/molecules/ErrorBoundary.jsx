@@ -1,4 +1,4 @@
-import { Component } from "react";
+import { Component, createRef } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ActionButton from "../atoms/ActionButton.jsx";
@@ -16,12 +16,17 @@ import { errorBoundaryStyles } from "../../theme/styles/errorBoundary.js";
 export default class ErrorBoundary extends Component {
   state = { error: null };
 
+  headingRef = createRef();
+
   static getDerivedStateFromError(error) {
     return { error };
   }
 
   componentDidCatch(error) {
     console.error("Little Moments hit an unexpected error:", error);
+    // Move focus to the fallback heading so keyboard/screen-reader users
+    // land on the announcement instead of a replaced, unfocused document.
+    this.headingRef.current?.focus();
   }
 
   reload = () => {
@@ -31,8 +36,13 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <Box sx={errorBoundaryStyles.container}>
-        <Typography component="h1" sx={errorBoundaryStyles.title}>
+      <Box role="alert" sx={errorBoundaryStyles.container}>
+        <Typography
+          component="h1"
+          ref={this.headingRef}
+          tabIndex={-1}
+          sx={errorBoundaryStyles.title}
+        >
           Something went wrong
         </Typography>
         <Typography component="p" sx={errorBoundaryStyles.body}>

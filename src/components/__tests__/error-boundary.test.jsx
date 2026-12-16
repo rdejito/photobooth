@@ -43,7 +43,10 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText("Something went wrong")).toBeTruthy();
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toBeTruthy();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(document.activeElement).toBe(heading);
     fireEvent.click(screen.getByRole("button", { name: /reload/i }));
     expect(reload).toHaveBeenCalledOnce();
   });
