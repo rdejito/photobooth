@@ -56,12 +56,13 @@ describe("PhotoPreview dismissal and actions", () => {
 
   it("lets a guest dismiss the preview without the host's discard confirm", () => {
     const hidePreview = vi.fn();
-    const confirmSpy = vi.spyOn(window, "confirm");
     render(<PhotoPreview {...previewProps} hidePreview={hidePreview} />);
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", code: "Escape" });
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("dialog", { name: /discard this photo/i }),
+    ).not.toBeInTheDocument();
     expect(hidePreview).toHaveBeenCalled();
     expect(
       screen.queryByRole("button", { name: /save and share photo/i }),
@@ -70,7 +71,6 @@ describe("PhotoPreview dismissal and actions", () => {
 
   it("closes a pending capture without warning, since there is nothing to lose", () => {
     const hidePreview = vi.fn();
-    const confirmSpy = vi.spyOn(window, "confirm");
     render(
       <PhotoPreview
         {...previewProps}
@@ -82,7 +82,9 @@ describe("PhotoPreview dismissal and actions", () => {
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", code: "Escape" });
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("dialog", { name: /discard this photo/i }),
+    ).not.toBeInTheDocument();
     expect(hidePreview).toHaveBeenCalled();
   });
 
@@ -101,9 +103,8 @@ describe("PhotoPreview dismissal and actions", () => {
 });
 
 describe("PhotoPreview storage warning and disposal", () => {
-  it("confirms before discarding an unsaved host photo with Esc or backdrop", () => {
+  it("confirms before discarding an unsaved host photo with Esc or backdrop", async () => {
     const hidePreview = vi.fn();
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(
       <PhotoPreview
         canvasRef={{ current: null }}
@@ -118,20 +119,22 @@ describe("PhotoPreview storage warning and disposal", () => {
       />,
     );
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", code: "Escape" });
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: /discard this photo/i })).toBeInTheDocument();
     expect(hidePreview).not.toHaveBeenCalled();
-    confirmSpy.mockReturnValue(true);
-    fireEvent.keyDown(screen.getByRole("dialog").closest(".MuiDialog-root"), {
+
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    expect(hidePreview).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(await screen.findByRole("dialog", { name: /latest group photo/i }), {
       key: "Escape",
       code: "Escape",
     });
-    expect(hidePreview).toHaveBeenCalled();
-    confirmSpy.mockRestore();
+    fireEvent.click(screen.getByRole("button", { name: /^discard$/i }));
+    expect(hidePreview).toHaveBeenCalledTimes(1);
   });
 
-  it("routes Take another through the same discard confirmation as Esc", () => {
+  it("routes Take another through the same discard confirmation as Esc", async () => {
     const hidePreview = vi.fn();
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(
       <PhotoPreview
         canvasRef={{ current: null }}
@@ -147,17 +150,19 @@ describe("PhotoPreview storage warning and disposal", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /take another/i }));
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: /discard this photo/i })).toBeInTheDocument();
     expect(hidePreview).not.toHaveBeenCalled();
 
-    confirmSpy.mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: /take another/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    expect(hidePreview).not.toHaveBeenCalled();
+
+    fireEvent.click(await screen.findByRole("button", { name: /take another/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^discard$/i }));
     expect(hidePreview).toHaveBeenCalledTimes(1);
   });
 
   it("lets a guest use Take another without any confirmation", () => {
     const hidePreview = vi.fn();
-    const confirmSpy = vi.spyOn(window, "confirm");
     render(
       <PhotoPreview
         canvasRef={{ current: null }}
@@ -174,7 +179,9 @@ describe("PhotoPreview storage warning and disposal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /take another/i }));
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("dialog", { name: /discard this photo/i }),
+    ).not.toBeInTheDocument();
     expect(hidePreview).toHaveBeenCalledTimes(1);
   });
 

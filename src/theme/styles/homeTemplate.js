@@ -73,11 +73,11 @@ export const homeFooterStyles = {
   justifyContent: "center",
   gap: 1.25,
   borderTop: "1px solid rgba(255,255,255,0.08)",
-  color: "rgba(255,250,247,0.4)",
-  fontSize: 10,
+  color: "rgba(255,250,247,0.55)",
+  fontSize: 11,
   letterSpacing: 0.2,
-  "@media (max-width: 680px)": { minHeight: 48, fontSize: 9 },
-  "@media (max-width: 390px)": { gap: 0.75, fontSize: 8 },
+  "@media (max-width: 680px)": { minHeight: 48, fontSize: 11 },
+  "@media (max-width: 390px)": { gap: 0.75, fontSize: 11 },
 };
 
 /** Footer separator dot, tinted warmer than the surrounding note. */

@@ -82,7 +82,7 @@ export const videoPreviewStyles = {
     borderRadius: "99px",
     backgroundColor: "rgba(22,19,30,0.76)",
     color: "#fffaf7",
-    fontSize: 10,
+    fontSize: 11,
     backdropFilter: "blur(8px)",
     "@media (max-width: 640px)": {
       right: 0.625,
@@ -92,9 +92,9 @@ export const videoPreviewStyles = {
       gap: 0.5,
       px: 0.75,
       py: 0.5,
-      fontSize: 10,
+      fontSize: 11,
     },
   },
   // The green "live" indicator is a StatusDot atom rendered by VideoPreview.
-  selfTag: { color: "#e9b69a", fontSize: 8, fontWeight: 700, letterSpacing: 0.8 },
+  selfTag: { color: "#e9b69a", fontSize: 11, fontWeight: 700, letterSpacing: 0.8 },
 };

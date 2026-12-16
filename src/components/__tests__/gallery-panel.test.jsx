@@ -24,7 +24,7 @@ describe("GalleryPanel", () => {
     expect(screen.getByText("0 photos")).toBeInTheDocument();
   });
 
-  it("shows a photo and preserves its download and delete callbacks", () => {
+  it("shows a photo and preserves its download and delete callbacks", async () => {
     const deletePhoto = vi.fn();
     const downloadPhoto = vi.fn();
     render(
@@ -41,7 +41,14 @@ describe("GalleryPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: `Download photo from ${photo.takenAt}` }));
     fireEvent.click(screen.getByRole("button", { name: `Delete photo from ${photo.takenAt}` }));
 
+    // Deleting asks first; nothing is removed until the dialog confirms.
     expect(downloadPhoto).toHaveBeenCalledWith(photo);
+    expect(deletePhoto).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    expect(deletePhoto).not.toHaveBeenCalled();
+
+    fireEvent.click(await screen.findByRole("button", { name: `Delete photo from ${photo.takenAt}` }));
+    fireEvent.click(screen.getByRole("button", { name: /^delete$/i }));
     expect(deletePhoto).toHaveBeenCalledWith(photo.id);
   });
 });

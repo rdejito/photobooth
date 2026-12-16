@@ -60,6 +60,9 @@ describe("room code copy status", () => {
     expect(copyButton).toHaveAttribute("type", "button");
     fireEvent.click(copyButton);
     expect(await screen.findByRole("button", { name: /copied/i })).toBeInTheDocument();
+    // The result is also announced via a live region, not just button text.
+    const liveRegions = await screen.findAllByRole("status");
+    expect(liveRegions.some((el) => el.textContent === "Copied")).toBe(true);
 
     view.rerender(<BoothPage {...defaultProps} roomCode="WXYZ" />);
 

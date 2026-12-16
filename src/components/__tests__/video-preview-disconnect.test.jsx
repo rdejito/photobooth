@@ -32,6 +32,21 @@ describe("disconnected camera tile", () => {
     ).toBeInTheDocument();
   });
 
+  it("marks the label dot live only while the stream is actually live", () => {
+    const stream = createStream();
+    const { rerender, container } = render(
+      <VideoPreview stream={stream} label="Guest" connected />,
+    );
+
+    expect(container.querySelector("[data-live]")?.dataset.live).toBe("true");
+
+    rerender(<VideoPreview stream={stream} label="Guest" connected={false} />);
+    expect(container.querySelector("[data-live]")?.dataset.live).toBe("false");
+
+    rerender(<VideoPreview stream={stream} label="Guest" connected cameraEnabled={false} />);
+    expect(container.querySelector("[data-live]")?.dataset.live).toBe("false");
+  });
+
   it("hides the disconnected status again once the peer reconnects", () => {
     const stream = createStream();
     const { rerender } = render(

@@ -129,6 +129,7 @@ photobooth/
 │   │   │   ├── PhotoAreaGuide.jsx
 │   │   │   └── StatusDot.jsx
 │   │   ├── molecules/
+│   │   │   ├── ConfirmDialog.jsx
 │   │   │   ├── ConnectionPill.jsx
 │   │   │   ├── CountdownOverlay.jsx
 │   │   │   ├── ErrorBoundary.jsx

@@ -67,4 +67,18 @@ export const connectionPillStyles = {
 };
 
 // The connection dot itself is a StatusDot atom rendered inside the pill; the
-// "connected" state swaps its colour via the `.connection-dot` class below.
+// "connected" state swaps its colour via the `.connection-dot` class above.
+// The pill separately carries visually hidden text so the state is not
+// colour-only for assistive tech.
+/** Visually hidden connection-state text inside the pill. */
+export const connectionPillStatusStyles = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};

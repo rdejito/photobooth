@@ -14,7 +14,7 @@ import {
  */
 export default function WaitingBanner({ message }) {
   return (
-    <Box component="div" sx={waitingBannerStyles}>
+    <Box component="div" role="status" sx={waitingBannerStyles}>
       <Box component="span" sx={waitingBannerIconStyles}>
         <CameraIcon />
       </Box>

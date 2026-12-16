@@ -24,10 +24,10 @@ export const galleryPanelStyles = {
   kicker: {
     mb: 0.5,
     color: "#e9b69a",
-    fontSize: 8,
+    fontSize: 11,
     fontWeight: 700,
     letterSpacing: "1.5px",
-    [PHONE]: { fontSize: 9 },
+    [PHONE]: { fontSize: 11 },
   },
   title: {
     m: 0,
@@ -44,17 +44,18 @@ export const galleryPanelStyles = {
     border: "1px solid rgba(255,255,255,0.12)",
     borderRadius: "99px",
     color: "rgba(255,250,247,0.6)",
-    fontSize: 9,
+    fontSize: 11,
     [PHONE]: { px: 1, py: 0.75, fontSize: 11 },
   },
   closeButton: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
     border: "1px solid rgba(255,255,255,0.14)",
     backgroundColor: "rgba(255,255,255,0.06)",
     color: "#fffaf7",
     fontSize: 20,
     "&:hover": { backgroundColor: "rgba(255,255,255,0.12)" },
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
     [PHONE]: { width: 44, height: 44, fontSize: 24 },
   },
   empty: {
@@ -78,8 +79,8 @@ export const galleryPanelStyles = {
     [PHONE]: { fontSize: 14 },
   },
   emptyDetail: {
-    color: "rgba(255,250,247,0.46)",
-    fontSize: 10,
+    color: "rgba(255,250,247,0.55)",
+    fontSize: 11,
     [PHONE]: { fontSize: 12 },
   },
   grid: {
@@ -95,10 +96,10 @@ export const galleryPanelStyles = {
 
 /** Shared base styling for the Download / Remove buttons on a gallery card. */
 export const galleryButtonStyles = {
-  minHeight: 30,
+  minHeight: 36,
   px: 1.125,
   borderRadius: "7px",
-  fontSize: 9,
+  fontSize: 11,
   fontWeight: 600,
   transition: "background 150ms ease",
   "&:focus-visible": { outline: "2px solid #f4c66d", outlineOffset: 3 },

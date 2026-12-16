@@ -10,6 +10,8 @@ export const actionButtonBaseStyles = {
   fontWeight: 500,
   boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
   transition: "all 150ms ease",
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
 };
 
 export const actionButtonVariants = {
