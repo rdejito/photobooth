@@ -2,11 +2,9 @@ import { PhotoTransfer } from "../PhotoTransfer.js";
 
 function createTransfer() {
   const onPhoto = vi.fn();
-  const onHostPhoto = vi.fn();
   return {
-    transfer: new PhotoTransfer({ onPhoto, onHostPhoto }),
+    transfer: new PhotoTransfer({ onPhoto }),
     onPhoto,
-    onHostPhoto,
   };
 }
 

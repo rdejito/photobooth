@@ -154,6 +154,7 @@ function handleRoomMessage(session, connection, message) {
     }
     return;
   }
+  // Photos flow host → guests only; the host never receives photos.
   if (message.type === "photo-start" || message.type === "photo-chunk") {
     if (!session.isHost) session.photoTransfer.receive(connection, message);
     return;

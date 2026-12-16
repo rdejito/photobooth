@@ -126,14 +126,10 @@ export function broadcastPhoto(session, photo) {
     }
     return;
   }
+  // Sharing is host-only: the host captures and composes, guests display.
+  if (!session.isHost) return;
   try {
-    if (session.isHost) {
-      sendPhotoToMembers(session, photo);
-      return;
-    }
-    const hostConnection = session.connections.get(session.roomHostId);
-    if (hostConnection?.open) session.photoTransfer.send(hostConnection, photo);
-    else session.onStatus("Photo was captured, but could not be shared with the room.");
+    sendPhotoToMembers(session, photo);
   } catch (error) {
     console.error("Could not share the group photo:", error);
     session.onStatus("Photo saved here, but could not be shared with the room.");
