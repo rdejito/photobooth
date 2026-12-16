@@ -105,6 +105,23 @@ describe("attachRoomConnection photo clear handling", () => {
     });
   });
 
+  it("ignores a clear with an overlong capture id", () => {
+    const session = {
+      isHost: false,
+      roomHostId: "host",
+      joined: true,
+      members: ["host", "guest"],
+      connections: new Map(),
+      onPhoto: vi.fn(),
+    };
+    const connection = createConnection("host");
+    attachRoomConnection(session, connection);
+
+    connection.handlers.data({ type: "photo-cleared", captureId: "c".repeat(65) });
+
+    expect(session.onPhoto).not.toHaveBeenCalled();
+  });
+
   it("ignores clears from non-host peers and ignores them on the host", () => {
     const guestSession = {
       isHost: false,

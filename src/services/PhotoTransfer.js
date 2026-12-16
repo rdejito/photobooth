@@ -1,10 +1,18 @@
-import { FRAME_IDS, LAYOUTS } from "../lib/constants.js";
+import {
+  FRAME_IDS,
+  LAYOUTS,
+  MAX_EVENT_NAME_LENGTH,
+  MAX_PEER_STRING_LENGTH,
+} from "../lib/constants.js";
 
 const CHUNK_SIZE = 12000;
 const MAX_PHOTO_SIZE = 4 * 1024 * 1024;
 const LAYOUT_KEYS = new Set(LAYOUTS.map(({ key }) => key));
-const IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|webp);base64,/;
+const IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]*={0,2})$/;
 const MAX_TRANSFERS_PER_PEER = 4;
+// A transfer with no accepted chunk for this long is abandoned: expire it
+// lazily on the next receive so slow-but-progressing sends survive.
+const TRANSFER_IDLE_TTL_MS = 60_000;
 
 export class PhotoTransfer {
   constructor({ onPhoto, onHostPhoto }) {
@@ -40,11 +48,21 @@ export class PhotoTransfer {
   }
 
   receive(connection, message) {
+    const now = Date.now();
+    for (const [key, transfer] of this.transfers) {
+      if (now - transfer.lastActivityAt > TRANSFER_IDLE_TTL_MS) {
+        this.transfers.delete(key);
+      }
+    }
     const key = `${connection.peer}:${message.id}`;
     if (message.type === "photo-start") {
       if (
         typeof message.id !== "string" ||
         message.id.length === 0 ||
+        message.id.length > MAX_PEER_STRING_LENGTH ||
+        (message.captureId !== undefined &&
+          (typeof message.captureId !== "string" ||
+            message.captureId.length > MAX_PEER_STRING_LENGTH)) ||
         !FRAME_IDS.includes(message.frame) ||
         !LAYOUT_KEYS.has(message.layout) ||
         !Number.isInteger(message.total) ||
@@ -58,7 +76,11 @@ export class PhotoTransfer {
       for (const otherKey of this.transfers.keys()) {
         if (otherKey.startsWith(prefix)) inFlight += 1;
       }
-      if (!this.transfers.has(key) && inFlight >= MAX_TRANSFERS_PER_PEER) return;
+      // First start wins: a repeat start for an in-flight id is ignored so
+      // stale chunks from a previous incarnation cannot land in a restarted
+      // transfer (legitimate senders never reuse an id).
+      if (this.transfers.has(key)) return;
+      if (inFlight >= MAX_TRANSFERS_PER_PEER) return;
       this.transfers.set(key, {
         id: message.id,
         frame: message.frame,
@@ -68,10 +90,14 @@ export class PhotoTransfer {
           ? message.revision
           : 0,
         preview: message.preview === true,
-        eventName: typeof message.eventName === "string" ? message.eventName : "",
+        eventName:
+          typeof message.eventName === "string"
+            ? message.eventName.slice(0, MAX_EVENT_NAME_LENGTH)
+            : "",
         chunks: new Array(message.total),
         received: 0,
         bytes: 0,
+        lastActivityAt: now,
       });
       return;
     }
@@ -89,6 +115,7 @@ export class PhotoTransfer {
       return;
     }
     transfer.chunks[message.index] = message.data;
+    transfer.lastActivityAt = now;
     transfer.received += 1;
     transfer.bytes += message.data.length;
     // The chunk-count check above only bounds how many pieces may arrive; a
@@ -101,7 +128,11 @@ export class PhotoTransfer {
 
     this.transfers.delete(key);
     const dataUrl = transfer.chunks.join("");
-    if (!IMAGE_DATA_URL_RE.test(dataUrl)) return;
+    // Full-payload base64 validation (alphabet, end padding, length multiple
+    // of four) on top of the image prefix: trailing garbage or malformed
+    // padding must not reach consumers.
+    const payload = IMAGE_DATA_URL_RE.exec(dataUrl)?.[2];
+    if (!payload || payload.length % 4 !== 0) return;
     const photo = {
       id: transfer.id,
       frame: transfer.frame,

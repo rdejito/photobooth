@@ -48,6 +48,19 @@ export const PHOTO_SHOT_COUNT = 4;
 // A room holds the host plus this many guests before it turns people away.
 export const MAX_PARTICIPANTS = 4;
 
+// Longest peer-supplied id/token retained host-side (device id, rejoin
+// token, photo id, capture id). Legit values are ~24-36 chars; the cap only
+// bounds retention of hostile input, which PeerJS has already delivered.
+export const MAX_PEER_STRING_LENGTH = 64;
+
+// Longest peer id accepted from a roster (room-derived and broker-assigned
+// ids are far shorter).
+export const MAX_ROSTER_PEER_ID_LENGTH = 128;
+
+// Longest event name retained from a peer photo; matches the render cap in
+// frames/shared.js so retained text and drawn text agree.
+export const MAX_EVENT_NAME_LENGTH = 40;
+
 // Shown when joining with an empty room code. The join form compares the
 // current status against this constant to clear it on edit, so both sides
 // must reference it rather than duplicating (or matching) the literal.

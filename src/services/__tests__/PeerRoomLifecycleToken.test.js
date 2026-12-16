@@ -20,6 +20,24 @@ describe("handleGuestJoin rejoin tokens", () => {
     expect(session.rejoinTokens.get("guest-1")).toBe(rejoinToken);
   });
 
+  it("does not retain an overlong device id from a new guest", () => {
+    const session = createHostSession();
+    const connection = createConnection("guest-1");
+
+    const admitted = handleGuestJoin(session, connection, {
+      type: "join",
+      deviceId: "d".repeat(65),
+    });
+
+    expect(admitted).toBe(true);
+    expect(session.members).toEqual(["host", "guest-1"]);
+    expect(session.deviceIds.has("guest-1")).toBe(false);
+    expect(session.rejoinTokens.has("guest-1")).toBe(false);
+    expect(connection.send).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "rejoin-token" }),
+    );
+  });
+
   it("rotates the token when a returning guest reclaims its seat", () => {
     const session = createHostSession(["host", "old-guest"]);
     session.deviceIds.set("old-guest", "device-1");

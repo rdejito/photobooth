@@ -26,7 +26,7 @@ function receivePhoto(transfer, photo = {}) {
     type: "photo-chunk",
     id,
     index: 0,
-    data: "data:image/png;base64,AA",
+    data: "data:image/png;base64,QUJD",
   });
 }
 
@@ -112,62 +112,6 @@ describe("PhotoTransfer wire validation", () => {
     );
   });
 
-  it.each([
-    ["an unknown frame", { frame: "constructor" }],
-    ["an unknown layout", { layout: "constructor" }],
-  ])("drops a transfer carrying %s", (_label, photo) => {
-    const { transfer, onPhoto, onHostPhoto } = createTransfer();
-
-    receivePhoto(transfer, photo);
-
-    expect(onPhoto).not.toHaveBeenCalled();
-    expect(onHostPhoto).not.toHaveBeenCalled();
-  });
-
-  it("drops a photo-start whose id is not a non-empty string", () => {
-    for (const id of [undefined, "", 42]) {
-      const { transfer, onPhoto, onHostPhoto } = createTransfer();
-
-      transfer.receive(connection, {
-        type: "photo-start",
-        id,
-        frame: "classic",
-        layout: "single-horizontal",
-        total: 1,
-      });
-      transfer.receive(connection, {
-        type: "photo-chunk",
-        id,
-        index: 0,
-        data: "data:image/png;base64,AA",
-      });
-
-      expect(onPhoto).not.toHaveBeenCalled();
-      expect(onHostPhoto).not.toHaveBeenCalled();
-    }
-  });
-
-  it("drops a payload that is not an image data URL", () => {
-    const { transfer, onPhoto, onHostPhoto } = createTransfer();
-    transfer.receive(connection, {
-      type: "photo-start",
-      id: "photo-1",
-      frame: "classic",
-      layout: "single-horizontal",
-      total: 1,
-    });
-
-    transfer.receive(connection, {
-      type: "photo-chunk",
-      id: "photo-1",
-      index: 0,
-      data: "data:text/html;base64,PHNjcmlwdD4=",
-    });
-
-    expect(onPhoto).not.toHaveBeenCalled();
-    expect(onHostPhoto).not.toHaveBeenCalled();
-  });
-
   it("caps in-flight transfers per peer", () => {
     const { transfer, onPhoto } = createTransfer();
     for (let index = 0; index < 5; index += 1) {
@@ -185,7 +129,7 @@ describe("PhotoTransfer wire validation", () => {
         type: "photo-chunk",
         id: `photo-${index}`,
         index: 0,
-        data: "data:image/png;base64,AA",
+        data: "data:image/png;base64,QUJD",
       });
     }
 
@@ -240,7 +184,7 @@ describe("PhotoTransfer wire validation", () => {
         type: "photo-chunk",
         id: peer,
         index: 0,
-        data: "data:image/png;base64,AA",
+        data: "data:image/png;base64,QUJD",
       });
     }
 

@@ -34,6 +34,30 @@ describe("PeerRoomSession call lifecycle", () => {
     expect(session.remoteStreams.get("guest-1")).toBe(liveStream);
   });
 
+  it("removes a replacement call that closes during disconnect grace", () => {
+    vi.useFakeTimers();
+    try {
+      const { stream } = createLocalStream();
+      const { session } = createSession({ localStream: stream, isHost: true });
+      session.members = ["host", "guest-1"];
+      const firstCall = createCall("guest-1");
+      session.attachCall(firstCall);
+
+      session.handlePeerDisconnected("guest-1");
+      expect(session.disconnectedPeers.has("guest-1")).toBe(true);
+
+      const replacement = createCall("guest-1");
+      session.attachCall(replacement);
+      replacement.handlers.close();
+
+      expect(session.calls.has("guest-1")).toBe(false);
+      expect(session.disconnectedPeers.has("guest-1")).toBe(true);
+      expect(session.members).toContain("guest-1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("replaces an existing call with a duplicate incoming call", () => {
     const { stream } = createLocalStream();
     const { session } = createSession({ localStream: stream, isHost: true });
