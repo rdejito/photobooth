@@ -2,11 +2,9 @@ import { PhotoTransfer } from "../PhotoTransfer.js";
 
 function createTransfer() {
   const onPhoto = vi.fn();
-  const onHostPhoto = vi.fn();
   return {
-    transfer: new PhotoTransfer({ onPhoto, onHostPhoto }),
+    transfer: new PhotoTransfer({ onPhoto }),
     onPhoto,
-    onHostPhoto,
   };
 }
 
@@ -35,17 +33,16 @@ describe("PhotoTransfer input bounds", () => {
     ["an unknown frame", { frame: "constructor" }],
     ["an unknown layout", { layout: "constructor" }],
   ])("drops a transfer carrying %s", (_label, photo) => {
-    const { transfer, onPhoto, onHostPhoto } = createTransfer();
+    const { transfer, onPhoto } = createTransfer();
 
     receivePhoto(transfer, photo);
 
     expect(onPhoto).not.toHaveBeenCalled();
-    expect(onHostPhoto).not.toHaveBeenCalled();
   });
 
   it("drops a photo-start whose id is not a non-empty string", () => {
     for (const id of [undefined, "", 42]) {
-      const { transfer, onPhoto, onHostPhoto } = createTransfer();
+      const { transfer, onPhoto } = createTransfer();
 
       transfer.receive(connection, {
         type: "photo-start",
@@ -62,7 +59,6 @@ describe("PhotoTransfer input bounds", () => {
       });
 
       expect(onPhoto).not.toHaveBeenCalled();
-      expect(onHostPhoto).not.toHaveBeenCalled();
     }
   });
 
@@ -74,7 +70,7 @@ describe("PhotoTransfer input bounds", () => {
     ["an empty payload", ""],
     ["trailing garbage", "QUJD###"],
   ])("drops a completed payload with %s", (_label, payload) => {
-    const { transfer, onPhoto, onHostPhoto } = createTransfer();
+    const { transfer, onPhoto } = createTransfer();
     transfer.receive(connection, {
       type: "photo-start",
       id: "photo-1",
@@ -91,12 +87,11 @@ describe("PhotoTransfer input bounds", () => {
     });
 
     expect(onPhoto).not.toHaveBeenCalled();
-    expect(onHostPhoto).not.toHaveBeenCalled();
     expect(transfer.transfers.size).toBe(0);
   });
 
   it("drops a payload that is not an image data URL", () => {
-    const { transfer, onPhoto, onHostPhoto } = createTransfer();
+    const { transfer, onPhoto } = createTransfer();
     transfer.receive(connection, {
       type: "photo-start",
       id: "photo-1",
@@ -113,7 +108,6 @@ describe("PhotoTransfer input bounds", () => {
     });
 
     expect(onPhoto).not.toHaveBeenCalled();
-    expect(onHostPhoto).not.toHaveBeenCalled();
   });
 
   it("drops a transfer with an overlong id or capture id", () => {

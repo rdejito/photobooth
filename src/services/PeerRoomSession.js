@@ -11,7 +11,6 @@ import {
   broadcastCameraState,
   broadcastPhoto,
   broadcastRoster,
-  sendPhotoToMembers,
   sendCameraStates,
 } from "./PeerRoomBroadcast.js";
 import {
@@ -72,12 +71,7 @@ export class PeerRoomSession {
     this.joinFailed = false; // terminal on failure/room-full; late rosters ignored
     this.joinTimeout = null;
     this.destroyed = false;
-    this.photoTransfer = new PhotoTransfer({
-      onPhoto,
-      onHostPhoto: (photo, sender) => {
-        if (this.isHost) sendPhotoToMembers(this, photo, sender);
-      },
-    });
+    this.photoTransfer = new PhotoTransfer({ onPhoto });
   }
 
   startHost(room) {

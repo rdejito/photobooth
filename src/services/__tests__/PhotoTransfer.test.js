@@ -2,11 +2,9 @@ import { PhotoTransfer } from "../PhotoTransfer.js";
 
 function createTransfer() {
   const onPhoto = vi.fn();
-  const onHostPhoto = vi.fn();
   return {
-    transfer: new PhotoTransfer({ onPhoto, onHostPhoto }),
+    transfer: new PhotoTransfer({ onPhoto }),
     onPhoto,
-    onHostPhoto,
   };
 }
 
@@ -43,7 +41,7 @@ describe("PhotoTransfer sending", () => {
 
   it("reassembles a photo that spans multiple chunks with its metadata", () => {
     const wire = createWire();
-    const sender = new PhotoTransfer({ onPhoto: vi.fn(), onHostPhoto: vi.fn() });
+    const sender = new PhotoTransfer({ onPhoto: vi.fn() });
     const dataUrl = `data:image/png;base64,${"A".repeat(12500)}`;
 
     sender.send(wire, {
@@ -87,7 +85,7 @@ describe("PhotoTransfer sending", () => {
 
   it("refuses to send a photo over the 4 MB limit", () => {
     const wire = createWire();
-    const sender = new PhotoTransfer({ onPhoto: vi.fn(), onHostPhoto: vi.fn() });
+    const sender = new PhotoTransfer({ onPhoto: vi.fn() });
 
     expect(() =>
       sender.send(wire, {

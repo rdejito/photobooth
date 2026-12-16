@@ -15,9 +15,8 @@ const MAX_TRANSFERS_PER_PEER = 4;
 const TRANSFER_IDLE_TTL_MS = 60_000;
 
 export class PhotoTransfer {
-  constructor({ onPhoto, onHostPhoto }) {
+  constructor({ onPhoto }) {
     this.onPhoto = onPhoto;
-    this.onHostPhoto = onHostPhoto;
     this.transfers = new Map();
   }
 
@@ -144,7 +143,6 @@ export class PhotoTransfer {
       dataUrl,
     };
     this.onPhoto(photo);
-    this.onHostPhoto(photo, connection.peer);
   }
 
   removePeer(peerId) {
