@@ -171,3 +171,7 @@ export const waitingBannerStyles = {
     fontSize: 9,
   },
 };
+
+export const waitingBannerIconStyles = {
+  color: "#e9a77f",
+};

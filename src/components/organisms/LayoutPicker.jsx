@@ -14,6 +14,13 @@ import {
  * LayoutOption — a single layout tile whose preview is a miniature outline of
  * the arrangement: one wide bar, one tall bar, or four 2x2 tiles. The grid
  * sample draws four gradient tiles; the single samples are gradient bars.
+ *
+ * @param {object} props
+ * @param {string} props.layoutKey - Layout id this tile selects.
+ * @param {string} props.label - Accessible and visible tile label.
+ * @param {boolean} props.selected - Whether this layout is current.
+ * @param {(key: string) => void} props.onSelect - Select handler.
+ * @param {boolean} props.compact - Compact (preview-dock) presentation.
  */
 function LayoutOption({ layoutKey, label, selected, onSelect, compact }) {
   return (

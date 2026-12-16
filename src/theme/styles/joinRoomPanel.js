@@ -104,3 +104,31 @@ export const joinStatusStyles = {
   backgroundColor: "#fff1f2",
   fontSize: "0.875rem",
 };
+
+export const joinHeaderRowStyles = {
+  mb: 2,
+};
+
+export const joinFormStyles = {
+  display: "grid",
+  gap: 2,
+};
+
+export const joinCreateIconStyles = {
+  display: "inline-flex",
+  "& svg": { width: 16, height: 16 },
+};
+
+export const joinSubmitArrowStyles = {
+  ml: 0.5,
+};
+
+export const joinPrivacyNoteStyles = {
+  mt: 2,
+  color: "#64748b",
+  fontSize: "0.875rem",
+};
+
+export const joinPrivacyNoteTextStyles = {
+  fontSize: "inherit",
+};

@@ -1,5 +1,5 @@
 import Dialog from "@mui/material/Dialog";
-import GalleryPanel from "../organisms/GalleryPanel.jsx";
+import GalleryPanel from "./GalleryPanel.jsx";
 import { galleryDialogStyles } from "../../theme/styles/galleryDialog.js";
 
 /**

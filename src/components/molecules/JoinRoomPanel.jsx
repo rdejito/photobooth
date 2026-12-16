@@ -10,14 +10,20 @@ import {
   joinActionsGridStyles,
   joinBadgeStyles,
   joinCreateButtonStyles,
+  joinCreateIconStyles,
   joinEyebrowStyles,
   joinFieldStyles,
+  joinFormStyles,
+  joinHeaderRowStyles,
   joinHelpStyles,
   joinIntroStyles,
   joinLabelStyles,
   joinPanelStyles,
+  joinPrivacyNoteStyles,
+  joinPrivacyNoteTextStyles,
   joinStatusStyles,
   joinSubmitButtonStyles,
+  joinSubmitArrowStyles,
   joinTitleStyles,
 } from "../../theme/styles/joinRoomPanel.js";
 
@@ -52,7 +58,7 @@ export default function JoinRoomPanel({
 
   return (
     <Paper component="section" elevation={0} sx={joinPanelStyles}>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+      <Stack direction="row" alignItems="center" spacing={1} sx={joinHeaderRowStyles}>
         <Box component="span" sx={joinBadgeStyles}>
           <CameraIcon />
         </Box>
@@ -72,7 +78,7 @@ export default function JoinRoomPanel({
         Start a room and share the code, or enter one you&apos;ve been given.
       </Typography>
 
-      <Box component="form" onSubmit={submitRoom} sx={{ display: "grid", gap: 2 }}>
+      <Box component="form" onSubmit={submitRoom} sx={joinFormStyles}>
         <Box>
           <Typography component="label" htmlFor="room-code" sx={joinLabelStyles}>
             Your room code
@@ -107,7 +113,7 @@ export default function JoinRoomPanel({
             variant="contained"
             onClick={createRoom}
             startIcon={
-              <Box component="span" sx={{ display: "inline-flex", "& svg": { width: 16, height: 16 } }}>
+              <Box component="span" sx={joinCreateIconStyles}>
                 <CameraIcon />
               </Box>
             }
@@ -116,7 +122,7 @@ export default function JoinRoomPanel({
             Create a room
           </Button>
           <Button type="submit" variant="outlined" sx={joinSubmitButtonStyles}>
-            Join with code <Box component="span" aria-hidden="true" sx={{ ml: 0.5 }}>→</Box>
+            Join with code <Box component="span" aria-hidden="true" sx={joinSubmitArrowStyles}>→</Box>
           </Button>
         </Box>
       </Box>
@@ -128,9 +134,9 @@ export default function JoinRoomPanel({
       >
         {joinStatus || " "}
       </Box>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 2, color: "#64748b", fontSize: "0.875rem" }}>
+      <Stack direction="row" alignItems="center" spacing={1} sx={joinPrivacyNoteStyles}>
         <Box component="span" aria-hidden="true">⌑</Box>
-        <Typography component="span" sx={{ fontSize: "inherit" }}>
+        <Typography component="span" sx={joinPrivacyNoteTextStyles}>
           Your photos are saved only on this device
         </Typography>
       </Stack>
