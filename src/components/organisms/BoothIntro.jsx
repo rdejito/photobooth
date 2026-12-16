@@ -10,7 +10,6 @@ import { boothIntroStyles } from "../../theme/styles/boothIntro.js";
  *
  * @param {object} props
  * @param {boolean} props.connected - Whether the session is connected.
- * @param {Array} props.participants - Room participants (used for copy only).
  * @param {string} props.roomCode - The room code to display/share.
  * @param {string} props.copyStatus - Clipboard copy result text.
  * @param {() => void} props.onCopy - Copies the room code.

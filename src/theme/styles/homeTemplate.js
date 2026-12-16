@@ -79,3 +79,8 @@ export const homeFooterStyles = {
   "@media (max-width: 680px)": { minHeight: 48, fontSize: 9 },
   "@media (max-width: 390px)": { gap: 0.75, fontSize: 8 },
 };
+
+/** Footer separator dot, tinted warmer than the surrounding note. */
+export const homeFooterAccentStyles = {
+  color: "#df987f",
+};

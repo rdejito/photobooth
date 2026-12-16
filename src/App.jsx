@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import FlashOverlay from "./components/atoms/FlashOverlay.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -6,19 +6,7 @@ import BoothPage from "./pages/BoothPage.jsx";
 import { usePhotoCapture } from "./hooks/usePhotoCapture.js";
 import { usePhotoGallery } from "./hooks/usePhotoGallery.js";
 import { usePeerRoom } from "./hooks/usePeerRoom.js";
-import { PHONE, SHORT_LANDSCAPE } from "./theme/breakpoints.js";
-
-/**
- * iOS/Android safe-area insets for the locked booth screen. Keyed on both phone
- * breakpoints because a rotated phone is often wider than 640 px and would
- * otherwise lose the notch padding.
- */
-const boothSafeAreaStyles = {
-  paddingTop: "env(safe-area-inset-top, 0px)",
-  paddingRight: "env(safe-area-inset-right, 0px)",
-  paddingBottom: "env(safe-area-inset-bottom, 0px)",
-  paddingLeft: "env(safe-area-inset-left, 0px)",
-};
+import { boothShellStyles } from "./theme/styles/boothShell.js";
 
 /**
  * App — the app's root wiring.
@@ -71,10 +59,14 @@ export default function App() {
     broadcastCountdown: (value, meta) =>
       photoCallbacksRef.current.broadcastCountdown?.(value, meta),
   });
-  photoCallbacksRef.current.receivePhoto = capture.receivePhoto;
-  photoCallbacksRef.current.receiveCountdown = capture.receiveCountdown;
-  photoCallbacksRef.current.broadcastPhoto = room.broadcastPhoto;
-  photoCallbacksRef.current.broadcastCountdown = room.broadcastCountdown;
+  // Keep the callback ref current after every commit — never during render:
+  // peer events fire asynchronously, always after this layout effect ran.
+  useLayoutEffect(() => {
+    photoCallbacksRef.current.receivePhoto = capture.receivePhoto;
+    photoCallbacksRef.current.receiveCountdown = capture.receiveCountdown;
+    photoCallbacksRef.current.broadcastPhoto = room.broadcastPhoto;
+    photoCallbacksRef.current.broadcastCountdown = room.broadcastCountdown;
+  });
 
   const {
     stage,
@@ -111,28 +103,7 @@ export default function App() {
   return (
     <Box
       component="main"
-      sx={
-        stage === "join"
-          ? undefined
-          : {
-              position: "relative",
-              width: "100%",
-              height: "100vh",
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "stretch",
-              padding: "0 clamp(12px, 2vw, 28px) 10px",
-              overflow: "hidden",
-              color: "#fffaf7",
-              background:
-                "radial-gradient(ellipse at 80% 20%, rgba(102,57,77,0.24), transparent 38%), radial-gradient(ellipse at 12% 85%, rgba(95,67,116,0.16), transparent 36%), #171423",
-              fontFamily: '"Avenir Next", Avenir, "Segoe UI", sans-serif',
-              "@supports (height: 100dvh)": { height: "100dvh" },
-              [PHONE]: boothSafeAreaStyles,
-              [SHORT_LANDSCAPE]: boothSafeAreaStyles,
-            }
-      }
+      sx={stage === "join" ? undefined : boothShellStyles}
     >
       {stage === "join" ? (
         <HomePage

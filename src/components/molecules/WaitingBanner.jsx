@@ -1,6 +1,9 @@
 import Box from "@mui/material/Box";
 import CameraIcon from "../atoms/CameraIcon.jsx";
-import { waitingBannerStyles } from "../../theme/styles/cameraStage.js";
+import {
+  waitingBannerIconStyles,
+  waitingBannerStyles,
+} from "../../theme/styles/cameraStage.js";
 
 /**
  * WaitingBanner — the bottom pill over the stage explaining that guests have
@@ -12,7 +15,7 @@ import { waitingBannerStyles } from "../../theme/styles/cameraStage.js";
 export default function WaitingBanner({ message }) {
   return (
     <Box component="div" sx={waitingBannerStyles}>
-      <Box component="span" sx={{ color: "#e9a77f" }}>
+      <Box component="span" sx={waitingBannerIconStyles}>
         <CameraIcon />
       </Box>
       <span>{message || "Share the photobooth code. Guests will appear here as they join."}</span>

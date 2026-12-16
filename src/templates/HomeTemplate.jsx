@@ -5,6 +5,7 @@ import HomeHeroCopy from "../components/organisms/HomeHeroCopy.jsx";
 import PhotoArtwork from "../components/organisms/PhotoArtwork.jsx";
 import { photoArtworkStyles } from "../theme/styles/photoArtwork.js";
 import {
+  homeFooterAccentStyles,
   homeFooterStyles,
   homeHeroStyles,
   homeShellStyles,
@@ -16,8 +17,13 @@ import {
  * the footer. Composes molecules/organisms; the page simply forwards the join
  * form props through to JoinRoomPanel.
  *
- * @param {object} props - Join-form props for JoinRoomPanel (roomInput,
- *   setRoomInput, joinStatus, setJoinStatus, createRoom, joinRoom).
+ * @param {object} props
+ * @param {string} props.roomInput - Current room-code field value.
+ * @param {(value: string) => void} props.setRoomInput - Updates the field.
+ * @param {string} props.joinStatus - Validation/error line, or "".
+ * @param {(value: string) => void} props.setJoinStatus - Clears/updates status.
+ * @param {() => void} props.createRoom - Creates a room from `roomInput`.
+ * @param {(code: string) => void} props.joinRoom - Joins the typed room.
  */
 export default function HomeTemplate(props) {
   return (
@@ -36,7 +42,7 @@ export default function HomeTemplate(props) {
 
       <Box component="footer" sx={homeFooterStyles}>
         <span>Photos are saved in this browser</span>
-        <Box component="span" sx={{ color: "#df987f" }}>
+        <Box component="span" sx={homeFooterAccentStyles}>
           ·
         </Box>
         <span>© 2026 Little Moments. All rights reserved.</span>

@@ -1,3 +1,6 @@
+import Box from "@mui/material/Box";
+import { flashOverlayStyles } from "../../theme/styles/flashOverlay.js";
+
 /**
  * FlashOverlay — a full-screen white veil flashed at the capture moment.
  *
@@ -10,17 +13,5 @@
  */
 export default function FlashOverlay({ visible }) {
   if (!visible) return null;
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "#fff",
-        opacity: 0.9,
-        pointerEvents: "none",
-        zIndex: 99,
-        transition: "opacity .4s",
-      }}
-    />
-  );
+  return <Box aria-hidden="true" sx={flashOverlayStyles} />;
 }

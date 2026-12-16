@@ -5,7 +5,14 @@ import {
   homePointStyles,
 } from "../../theme/styles/homeHeroCopy.js";
 
-/** One numbered "how it works" point with its gold badge. */
+/**
+ * Point — one numbered "how it works" point with its gold badge.
+ *
+ * @param {object} props
+ * @param {string} props.number - Step number shown in the badge.
+ * @param {string} props.title - Point heading.
+ * @param {string} props.detail - Supporting description.
+ */
 function Point({ number, title, detail }) {
   return (
     <Box sx={homePointStyles.point}>

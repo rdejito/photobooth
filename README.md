@@ -131,8 +131,8 @@ photobooth/
 │   │   ├── molecules/
 │   │   │   ├── ConnectionPill.jsx
 │   │   │   ├── CountdownOverlay.jsx
+│   │   │   ├── ErrorBoundary.jsx
 │   │   │   ├── GalleryCard.jsx
-│   │   │   ├── GalleryDialog.jsx
 │   │   │   ├── JoinRoomPanel.jsx
 │   │   │   ├── PickerOptionButton.jsx
 │   │   │   ├── RoomCodeCard.jsx
@@ -143,6 +143,7 @@ photobooth/
 │   │       ├── BoothIntro.jsx
 │   │       ├── CameraStage.jsx
 │   │       ├── FramePicker.jsx
+│   │       ├── GalleryDialog.jsx
 │   │       ├── GalleryPanel.jsx
 │   │       ├── HomeHeroCopy.jsx
 │   │       ├── LayoutPicker.jsx
@@ -276,8 +277,11 @@ photobooth/
 │       │   ├── actionButton.js
 │       │   ├── boothHeader.js
 │       │   ├── boothIntro.js
+│       │   ├── boothShell.js
 │       │   ├── boothTemplate.js
 │       │   ├── cameraStage.js
+│       │   ├── errorBoundary.js
+│       │   ├── flashOverlay.js
 │       │   ├── framePicker.js
 │       │   ├── galleryCard.js
 │       │   ├── galleryDialog.js

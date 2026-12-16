@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import GalleryDialog from "../molecules/GalleryDialog.jsx";
+import GalleryDialog from "../organisms/GalleryDialog.jsx";
 
 describe("GalleryDialog", () => {
   it("takes its accessible name from the snapshots heading", () => {
