@@ -41,6 +41,14 @@ describe("frame date and event-name labels", () => {
     expect(labels.date).toBe(formatFrameDate(new Date()));
   });
 
+  it("prints the local calendar date near midnight, not the UTC date", () => {
+    // Just after local midnight: in UTC+ time zones this instant is still
+    // the previous day in UTC, so a UTC-forced formatter would print Mar 8.
+    const localJustAfterMidnight = new Date(2026, 2, 9, 0, 30);
+
+    expect(formatFrameDate(localJustAfterMidnight)).toBe("09 Mar 2026");
+  });
+
   it("accepts timestamp strings and safely handles invalid dates", () => {
     expect(resolveFrameLabels({ takenAt: "2026-03-09T15:30:00Z" }).date)
       .toBe(formatFrameDate(new Date("2026-03-09T15:30:00Z")));

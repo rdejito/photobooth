@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Intentional (local dev only): listen on the LAN so phones/other
+    // devices on the same Wi-Fi can open the booth for device testing.
     host: true,
   },
   build: {
