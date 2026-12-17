@@ -22,6 +22,10 @@ const defaultProps = {
   layout: "single-horizontal",
   setLayout: () => {},
   countdown: null,
+  shotNumber: 0,
+  totalShots: 4,
+  eventName: "",
+  setEventName: () => {},
   showPreview: false,
   canCustomizePreview: true,
   photoPending: false,
@@ -160,9 +164,6 @@ describe("MUI booth controls", () => {
         setFrame={() => {}}
         layout="single-horizontal"
         setLayout={() => {}}
-        burstShots={Array(4).fill("data:image/png;base64,shot")}
-        selectedBurstIndex={3}
-        selectBurstShot={() => {}}
         savePhoto={() => {}}
         hidePreview={() => {}}
       />,
@@ -174,6 +175,22 @@ describe("MUI booth controls", () => {
     );
     expect(screen.queryByText(/choose a burst shot/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /burst shot/i })).not.toBeInTheDocument();
+  });
+
+  it("exercises the event-name field in the customize panel", () => {
+    const setEventName = vi.fn();
+    renderPanel({
+      showPreview: true,
+      canCustomizePreview: true,
+      photoDataUrl: "data:image/png;base64,composite",
+      eventName: "Emma",
+      setEventName,
+    });
+
+    const field = screen.getByLabelText(/event name/i);
+    expect(field).toHaveValue("Emma");
+    fireEvent.change(field, { target: { value: "Emma's party" } });
+    expect(setEventName).toHaveBeenCalledWith("Emma's party");
   });
 
   it("gives the photo preview dialog an accessible name", () => {

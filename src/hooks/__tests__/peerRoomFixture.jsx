@@ -25,6 +25,10 @@ export function PeerRoomTestHarness() {
       <button type="button" onClick={() => room.leaveRoom()}>
         leave-room
       </button>
+      <button type="button" onClick={() => room.toggleCamera()}>
+        toggle-camera
+      </button>
+      <span data-testid="camera-on">{String(room.cameraEnabled)}</span>
       <span data-testid="room-code">{room.roomCode}</span>
       <span data-testid="join-status">{room.joinStatus}</span>
       <span data-testid="stage">{room.stage}</span>

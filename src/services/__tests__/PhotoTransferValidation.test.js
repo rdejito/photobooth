@@ -130,4 +130,103 @@ describe("PhotoTransfer input bounds", () => {
       expect.objectContaining({ eventName: "e".repeat(40) }),
     );
   });
+
+  it("ignores a chunk that arrives before its start", () => {
+    const { transfer, onPhoto } = createTransfer();
+
+    transfer.receive(connection, {
+      type: "photo-chunk",
+      id: "photo-1",
+      index: 0,
+      data: "data:image/png;base64,QUJD",
+    });
+    expect(transfer.transfers.size).toBe(0);
+
+    receivePhoto(transfer);
+    expect(onPhoto).toHaveBeenCalledOnce();
+  });
+
+  it("ignores a duplicate chunk index instead of overwriting", () => {
+    const { transfer, onPhoto } = createTransfer();
+    transfer.receive(connection, {
+      type: "photo-start",
+      id: "photo-1",
+      frame: "classic",
+      layout: "single-horizontal",
+      total: 2,
+    });
+    transfer.receive(connection, {
+      type: "photo-chunk",
+      id: "photo-1",
+      index: 0,
+      data: "data:image/png;base64,QUJD",
+    });
+    transfer.receive(connection, {
+      type: "photo-chunk",
+      id: "photo-1",
+      index: 0,
+      data: "REVG",
+    });
+    transfer.receive(connection, {
+      type: "photo-chunk",
+      id: "photo-1",
+      index: 1,
+      data: "R0hJ",
+    });
+
+    expect(onPhoto).toHaveBeenCalledWith(
+      expect.objectContaining({ dataUrl: "data:image/png;base64,QUJDR0hJ" }),
+    );
+  });
+
+  it("ignores out-of-range and oversize chunks, then completes validly", () => {
+    const { transfer, onPhoto } = createTransfer();
+    transfer.receive(connection, {
+      type: "photo-start",
+      id: "photo-1",
+      frame: "classic",
+      layout: "single-horizontal",
+      total: 1,
+    });
+    for (const message of [
+      { index: -1, data: "QUJD" },
+      { index: 1, data: "QUJD" },
+      { index: 0, data: "x".repeat(12_001) },
+    ]) {
+      transfer.receive(connection, { type: "photo-chunk", id: "photo-1", ...message });
+    }
+    expect(onPhoto).not.toHaveBeenCalled();
+    expect(transfer.transfers.size).toBe(1);
+
+    transfer.receive(connection, {
+      type: "photo-chunk",
+      id: "photo-1",
+      index: 0,
+      data: "data:image/png;base64,QUJD",
+    });
+    expect(onPhoto).toHaveBeenCalledOnce();
+  });
+
+  it.each([0, -1, 1.5, "2", 351])("rejects a photo-start with total %s", (total) => {
+    const { transfer, onPhoto } = createTransfer();
+
+    receivePhoto(transfer, { total });
+
+    expect(onPhoto).not.toHaveBeenCalled();
+    expect(transfer.transfers.size).toBe(0);
+  });
+
+  it("accepts a start at the exact chunk-count boundary for the size cap", () => {
+    const { transfer } = createTransfer();
+
+    transfer.receive(connection, {
+      type: "photo-start",
+      id: "boundary",
+      frame: "classic",
+      layout: "single-horizontal",
+      total: 350,
+    });
+
+    expect(transfer.transfers.size).toBe(1);
+  });
 });

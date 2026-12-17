@@ -13,7 +13,7 @@ export function applyIncomingCountdown(value, meta, session) {
   if (value === CAPTURE_MOMENT) session.triggerFlash();
   session.setCountdown(value);
   session.setShotNumber(
-    value === null || !Number.isInteger(meta?.shot) ? 0 : meta.shot,
+    value === null || !Number.isInteger(meta?.shot) ? 0 : Math.max(0, meta.shot),
   );
 }
 
@@ -48,7 +48,8 @@ export function applyIncomingPhotoClear(captureId, session) {
  * as screenshots of the host's choices. A `cleared` message dismisses instead.
  */
 export function applyIncomingPhoto(photo, session) {
-  if (photo?.cleared) {
+  if (!photo || typeof photo !== "object") return;
+  if (photo.cleared) {
     applyIncomingPhotoClear(photo.captureId, session);
     return;
   }

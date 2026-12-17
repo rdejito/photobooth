@@ -179,6 +179,19 @@ describe("applyIncomingPhoto", () => {
     expect(session.photoPending).toBe(true);
   });
 
+  it("ignores a null or malformed photo without touching the session", () => {
+    const session = makeSession({ countdown: 2, shotNumber: 3 });
+
+    expect(() => applyIncomingPhoto(null, session)).not.toThrow();
+    expect(() => applyIncomingPhoto(undefined, session)).not.toThrow();
+    expect(() => applyIncomingPhoto("photo", session)).not.toThrow();
+
+    expect(session.countdown).toBe(2);
+    expect(session.shotNumber).toBe(3);
+    expect(session.receivedPhotoRef.current).toBeNull();
+    expect(session.showPreview).toBe(false);
+  });
+
   it("falls back to a valid capture id and the guest's frame/layout when omitted", () => {
     const session = makeSession({ frame: "film", layout: "single-vertical" });
 
@@ -213,6 +226,16 @@ describe("applyIncomingCountdown", () => {
     expect(session.flashes).toBe(1);
     expect(session.countdown).toBe(CAPTURE_MOMENT);
     expect(session.shotNumber).toBe(4);
+  });
+
+  it("clamps a negative or non-integer shot number to zero", () => {
+    const session = makeSession();
+
+    applyIncomingCountdown(3, { shot: -2, total: 4 }, session);
+    expect(session.shotNumber).toBe(0);
+
+    applyIncomingCountdown(3, { shot: 1.5, total: 4 }, session);
+    expect(session.shotNumber).toBe(0);
   });
 
   it("clears the countdown and shot number when the host stops", () => {

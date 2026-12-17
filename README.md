@@ -81,7 +81,10 @@ npm run test
 ```
 
 Vitest with jsdom and Testing Library. Tests live in `__tests__` folders next to
-the code they cover.
+the code they cover. Rendering additionally has one real-canvas pixel smoke
+suite (`@napi-rs/canvas`, dev-only). Browser-mode/axe coverage is deliberately
+not adopted: the jsdom role/behavior assertions plus style-object contracts
+cover the accessibility behaviors without a browser harness.
 
 ### Project structure
 
@@ -108,6 +111,7 @@ photobooth/
 │   ├── App.jsx
 │   ├── components/
 │   │   ├── __tests__/
+│   │   │   ├── app-entry.test.jsx
 │   │   │   ├── booth-controls.test.jsx
 │   │   │   ├── booth-readiness.test.jsx
 │   │   │   ├── camera-crop-indicator.test.jsx
@@ -210,6 +214,7 @@ photobooth/
 │   │   │   ├── frameText.test.js
 │   │   │   ├── frameThumbnail.test.js
 │   │   │   ├── groupShot.test.js
+│   │   │   ├── realCanvasSmoke.test.js
 │   │   │   └── slotPainting.test.js
 │   │   ├── canvas.js
 │   │   ├── cropGuide.js
@@ -243,11 +248,13 @@ photobooth/
 │   │   ├── PeerRoomBroadcast.js
 │   │   ├── PeerRoomLifecycle.js
 │   │   ├── PeerRoomMessaging.js
+│   │   ├── PeerRoomRoster.js
 │   │   ├── PeerRoomSeat.js
 │   │   ├── PeerRoomSession.js
 │   │   ├── PhotoTransfer.js
 │   │   ├── __tests__/
 │   │   │   ├── PeerRoomCountdown.test.js
+│   │   │   ├── PeerRoomFailJoin.test.js
 │   │   │   ├── PeerRoomLifecycle.test.js
 │   │   │   ├── PeerRoomLifecycleToken.test.js
 │   │   │   ├── PeerRoomLifecycleSamePeer.test.js
@@ -255,9 +262,11 @@ photobooth/
 │   │   │   ├── PeerRoomMessaging.test.js
 │   │   │   ├── PeerRoomMessagingFailure.test.js
 │   │   │   ├── PeerRoomMessagingRejoin.test.js
+│   │   │   ├── PeerRoomRosterValidation.test.js
 │   │   │   ├── PeerRoomSession.test.js
 │   │   │   ├── PeerRoomSessionCalls.test.js
 │   │   │   ├── PeerRoomSessionRejoin.test.js
+│   │   │   ├── PeerRoomSessionStartup.test.js
 │   │   │   ├── PhotoClear.test.js
 │   │   │   ├── PhotoTransfer.test.js
 │   │   │   ├── PhotoTransferLifetime.test.js

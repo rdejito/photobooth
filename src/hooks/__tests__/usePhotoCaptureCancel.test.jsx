@@ -121,6 +121,21 @@ describe("usePhotoCapture cancelCountdown", () => {
     expect(renderPhotoMock).toHaveBeenCalledOnce();
   });
 
+  it("cancels the burst on unmount so nothing composes afterwards", async () => {
+    const { unmount } = render(<CaptureHarness />);
+
+    await act(async () => {
+      screen.getByRole("button", { name: "take-photo" }).click();
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    unmount();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    expect(renderPhotoMock).not.toHaveBeenCalled();
+  });
+
   it("starts a new burst after hidePreview while the dismissed compose is still pending", async () => {
     let fontsResolve;
     const fontsGate = new Promise((next) => {
