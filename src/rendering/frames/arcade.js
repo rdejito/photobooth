@@ -1,15 +1,10 @@
+import { drawSlotPhoto } from "./units.js";
 import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-} from "./units.js";
-import {
+  beginFrame,
   clampTextToWidth,
+  drawSlotRails,
   fontStack,
   getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
 } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
 
@@ -35,19 +30,12 @@ function drawPixelRail(context, x, y, width, height) {
 }
 
 export function renderArcade(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width, height } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = width;
-  canvas.height = height;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
+  const { layout, width, height, labels, slots, anchors, frames } = beginFrame(
+    canvas,
+    context,
+    participants,
+    options,
+  );
 
   const backdrop = getCachedBackground({
     key: "arcade:backdrop",
@@ -64,15 +52,13 @@ export function renderArcade(canvas, context, participants, options = {}) {
   });
   context.drawImage(backdrop, 0, 0);
 
+  context.save();
   context.strokeStyle = CYAN;
   context.lineWidth = 3;
   context.strokeRect(9, 9, width - 18, height - 18);
+  context.restore();
 
-  const top = slots[0].y;
-  const bottom = Math.max(...slots.map((slot) => slot.y + slot.height));
-  const railWidth = 14;
-  drawPixelRail(context, 16, top, railWidth, bottom - top);
-  drawPixelRail(context, width - 16 - railWidth, top, railWidth, bottom - top);
+  drawSlotRails(context, slots, width, 16, drawPixelRail);
 
   const headerY = anchors.title.y - (anchors.title.size - 10);
   context.textAlign = "center";

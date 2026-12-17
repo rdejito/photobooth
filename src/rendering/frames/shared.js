@@ -4,6 +4,7 @@
  * background painter.
  */
 import { MAX_EVENT_NAME_LENGTH } from "../../lib/constants.js";
+import { getDesignUnits, getSlotRects, getTemplateAnchors } from "./units.js";
 
 export function formatFrameDate(date = new Date()) {
   const parsedDate = date instanceof Date ? date : new Date(date);
@@ -169,17 +170,6 @@ export function drawSparkle(context, x, y, r, color) {
 }
 
 /**
- * Draws text with a hard offset shadow (no blur), used by the Pop family.
- */
-export function fillTextOffset(context, text, x, y, offset, shadowColor) {
-  context.save();
-  context.fillStyle = shadowColor;
-  context.fillText(text, x + offset, y + offset);
-  context.fillStyle = shadowColor === context.fillStyle ? context.fillStyle : context.fillStyle;
-  context.restore();
-}
-
-/**
  * Draws a pill with an outlined border around a label, centered at x/y.
  * Returns the measured width so callers can lay out adjacent content.
  */
@@ -223,4 +213,36 @@ export function drawOutlinedPill(
  */
 export function normalizeParticipants(participants) {
   return Array.from({ length: 4 }, (_, index) => participants[index] || null);
+}
+
+/**
+ * Common frame preamble: resolves the layout's design size, labels, slots
+ * and anchors, adopts the burst group shots (or placeholder-padded
+ * participants), and sizes/clears the canvas at design size.
+ */
+export function beginFrame(canvas, context, participants, options = {}) {
+  const layout = options.layout;
+  const { width, height } = getDesignUnits(layout);
+  const labels = resolveFrameLabels(options);
+  const slots = getSlotRects(layout);
+  const anchors = getTemplateAnchors(layout);
+  const frames = options.groupShots?.length
+    ? options.groupShots
+    : normalizeParticipants(participants);
+
+  canvas.width = width;
+  canvas.height = height;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, width, height);
+
+  return { layout, width, height, labels, slots, anchors, frames };
+}
+
+/** Paints the vertical side rails flanking the slot row with `paintRail`. */
+export function drawSlotRails(context, slots, width, inset, paintRail) {
+  const top = slots[0].y;
+  const bottom = Math.max(...slots.map((slot) => slot.y + slot.height));
+  const railWidth = 14;
+  paintRail(context, inset, top, railWidth, bottom - top);
+  paintRail(context, width - inset - railWidth, top, railWidth, bottom - top);
 }

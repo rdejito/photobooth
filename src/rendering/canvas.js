@@ -7,23 +7,11 @@ import {
 
 export { GROUP_SHOT_HEIGHT, GROUP_SHOT_WIDTH };
 
-export function drawMirroredVideo(context, video, x, y, width, height, radius = 0) {
-  context.save();
-  context.translate(x + width, y);
-  context.scale(-1, 1);
-  if (radius) {
-    drawRoundRectPath(context, 0, 0, width, height, radius);
-    context.clip();
-  }
-  context.drawImage(video, 0, 0, width, height);
-  context.restore();
-}
-
 /**
  * Composes every participant of a single burst moment into one group-shot
  * canvas: all of them tiled side by side (mirrored like the live preview) so a
  * layout cell shows the whole group instead of a single person. The canvas is
- * authored at a 4:3 ratio to match the themed frame slots it is drawn into.
+ * authored at a 4:3 ratio; frame slots cover-crop it into their rectangles.
  */
 export function composeGroupShot(participants, width = GROUP_SHOT_WIDTH, height = GROUP_SHOT_HEIGHT) {
   const canvas = document.createElement("canvas");
@@ -73,14 +61,4 @@ export function composeGroupShot(participants, width = GROUP_SHOT_WIDTH, height 
   });
 
   return canvas;
-}
-
-export function drawRoundRectPath(context, x, y, width, height, radius) {
-  context.beginPath();
-  context.moveTo(x + radius, y);
-  context.arcTo(x + width, y, x + width, y + height, radius);
-  context.arcTo(x + width, y + height, x, y + height, radius);
-  context.arcTo(x, y + height, x, y, radius);
-  context.arcTo(x, y, x + width, y, radius);
-  context.closePath();
 }

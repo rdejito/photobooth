@@ -25,9 +25,10 @@ export function getDesignUnits(layout) {
 }
 
 /**
- * Slot geometry in design units for a layout: four 4:3 photo rectangles laid
- * out horizontally, vertically or as a 2x2 grid. Themes decide how to decorate
- * around these rectangles; the rectangles themselves are shared.
+ * Slot geometry in design units for a layout: four photo rectangles (about
+ * 1.4:1, grid a touch wider) laid out horizontally, vertically or as a 2x2
+ * grid. Themes decide how to decorate around these rectangles; the
+ * rectangles themselves are shared.
  */
 const SLOT_BOXES = {
   // Horizontal is wide and short: slots sit between a top title band and a

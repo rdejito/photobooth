@@ -1,16 +1,9 @@
+import { drawSlotPhoto, roundedRectPath } from "./units.js";
 import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-  roundedRectPath,
-} from "./units.js";
-import {
+  beginFrame,
   clampTextToWidth,
   fontStack,
   getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
   seededNoise,
 } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
@@ -129,19 +122,8 @@ function drawStickerLabel(context, labels, anchors) {
 }
 
 export function renderFilm(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width: designWidth, height: designHeight } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = designWidth;
-  canvas.height = designHeight;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, designWidth, designHeight);
+  const { layout, width: designWidth, height: designHeight, labels, slots, anchors, frames } =
+    beginFrame(canvas, context, participants, options);
 
   const background = getCachedBackground({
     key: "film:table",

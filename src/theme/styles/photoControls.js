@@ -58,8 +58,8 @@ export const photoControlsPanelStyles = {
     p: "10px",
     borderRadius: "14px",
     borderColor: "rgba(255,255,255,0.10)",
-    // One text size and one tap height for every dock button: the longer
-    // secondary label ("Camera off") must not wrap beside the primary.
+    // One text size and one tap height for every dock button, so no label
+    // wraps beside the primary action.
     "& .MuiButton-root": { minHeight: 48, px: 0.5, fontSize: 12 },
   },
   [PHONE_PORTRAIT]: {

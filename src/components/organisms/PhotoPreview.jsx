@@ -83,11 +83,12 @@ export default function PhotoPreview({
       <Dialog
         open={visible}
         onClose={requestClose}
+        aria-labelledby="photo-preview-title"
         maxWidth={false}
         scroll="paper"
         sx={photoPreviewDialogStyles}
       >
-        <DialogTitle sx={photoPreviewTitleStyles}>Latest group photo</DialogTitle>
+        <DialogTitle id="photo-preview-title" sx={photoPreviewTitleStyles}>Latest group photo</DialogTitle>
         <DialogContent sx={photoPreviewContentStyles}>
           <Box sx={photoPreviewEditorStyles}>
             {imageData ? (

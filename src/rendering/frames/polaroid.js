@@ -1,16 +1,5 @@
-import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-  roundedRectPath,
-} from "./units.js";
-import {
-  clampTextToWidth,
-  getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
-} from "./shared.js";
+import { drawSlotPhoto, roundedRectPath } from "./units.js";
+import { beginFrame, clampTextToWidth, getCachedBackground } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
 
 const DESK_TOP = "#e8ded1";
@@ -18,19 +7,12 @@ const DESK_BOTTOM = "#cfc0b2";
 const CARD = "#fffdf8";
 
 export function renderPolaroid(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width, height } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = width;
-  canvas.height = height;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
+  const { layout, width, height, labels, slots, anchors, frames } = beginFrame(
+    canvas,
+    context,
+    participants,
+    options,
+  );
 
   const desk = getCachedBackground({
     key: "polaroid:desk",
