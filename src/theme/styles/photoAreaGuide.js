@@ -1,3 +1,5 @@
+import { PHONE } from "../breakpoints.js";
+
 /**
  * MUI styles for the camera photo-area guide (PhotoAreaGuide): the dashed
  * inset frame and its caption. The frame sits just inside the tile edge so it
@@ -14,7 +16,7 @@ export const photoAreaGuideStyles = {
     inset: "5px",
     border: "1.5px dashed rgba(255,250,247,0.6)",
     borderRadius: "9px",
-    "@media (max-width: 640px)": {
+    [PHONE]: {
       inset: "4px",
       borderWidth: 1,
       borderRadius: "6px",

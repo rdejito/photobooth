@@ -31,7 +31,7 @@ related components. Each module exports one or more named objects ending in
 `Styles`. An export is either a flat MUI style object used directly
 (`sx={photoPreviewDialogStyles}`) or a map of named slots accessed by key
 (`sx={cameraStageStyles.stage}`). Colour values are written literally in these
-modules rather than pulled from a shared token file (see Known drift).
+modules rather than pulled from a shared token file.
 
 ### JSDoc
 
@@ -41,9 +41,11 @@ role. All 31 source components under `src/components`, `src/templates` and
 
 ### Frames
 
-A frame is authored once in fixed design units per layout and scaled to the
-output canvas by a single context transform, so one template serves every
-resolution. Draw order is fixed: background and decoration first, photos
+A frame is authored once in fixed design units per layout and drawn at
+exactly that size (there is no scaling transform): burst captures use the
+design-size canvas as the output directly, while single captures draw the
+same frame and aspect-fit it into the inset layout canvas. One template
+serves every theme either way. Draw order is fixed: background and decoration first, photos
 clipped into their slots next, then only the foreground pieces that sit on
 frame edges. Frames encode as JPEG to stay inside the transfer limit.
 
@@ -74,19 +76,12 @@ directions. The picker thumbnail is derived from the renderer itself
   `PeerRoomLifecycle` are the boundaries. No historical code-review report is
   committed; the tests in `src/services/__tests__/` are the current spec.
 - **Vite loads `.env` in every mode, including tests.** Keep real TURN values in
-  `.env.local` only; an active `VITE_TURN_URLS` in `.env` changes `createPeer()`
-  and fails `peerFactory.test.js`.
+  `.env.local` only. The peerFactory tests stub `VITE_TURN_*` explicitly
+  (`vi.stubEnv`), so a populated `.env` does not change test outcomes — but
+  `createPeer()` still reads the real env at runtime in dev.
 - **The dev server is LAN-exposed.** `vite.config.js` sets
   `server.host: true`, so `npm run dev` is reachable from other devices on the
   network.
-
-## Known drift
-
-- `src/theme/tokens.js` is orphaned — nothing imports it, and the style
-  modules inline literal colours. Its docstring and the README now say so;
-  don't reintroduce the "shared tokens" convention without wiring it up. The
-  README project tree is generated from the current source tree; keep it that
-  way.
 
 ## Where to look
 

@@ -6,6 +6,11 @@
  * the 640px phone breakpoint, so a rule nested under `max-width: 640px` never
  * fires on it. `SHORT_LANDSCAPE` deliberately has no width cap so the same
  * compact layout applies to a 568x320, a 667x375 and an 844x390 phone.
+ *
+ * This is the one breakpoint system: express responsive steps with these
+ * named queries instead of MUI's xs/sm/md responsive objects, so thresholds
+ * cannot drift between the two. Add a named query here when a new step is
+ * needed rather than reaching for a MUI breakpoint.
  */
 export const PHONE = "@media (max-width: 640px)";
 export const NARROW = "@media (max-width: 380px)";

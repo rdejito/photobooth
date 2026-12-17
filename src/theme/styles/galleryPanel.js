@@ -8,7 +8,7 @@ export const galleryPanelStyles = {
   wrapper: {
     width: "100%",
     maxHeight: "100%",
-    p: { xs: 1.75, sm: 2.625 },
+    p: 2.625,
     [PHONE]: { p: 1.5 },
     [TINY_PORTRAIT]: { p: 1.125 },
   },

@@ -1,10 +1,10 @@
 /**
  * One parameterized renderer for the Pop family: pop, blush, noir, mint.
  *
- * The template is authored in design units and scaled to the real canvas, so it
- * composes at any output resolution. Only the palette (and the background
- * pattern kind) changes between themes. Ornaments and copy live in sibling
- * modules; this entry point lays out the frame.
+ * The template is authored in design units at a fixed output size per
+ * layout. Only the palette (and the background pattern kind) changes
+ * between themes. Ornaments and copy live in sibling modules; this entry
+ * point lays out the frame.
  */
 import {
   drawSlotPhoto,
