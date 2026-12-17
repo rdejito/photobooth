@@ -8,15 +8,16 @@ import { MAX_EVENT_NAME_LENGTH } from "../../lib/constants.js";
 export function formatFrameDate(date = new Date()) {
   const parsedDate = date instanceof Date ? date : new Date(date);
   if (Number.isNaN(parsedDate.getTime())) return "";
+  // The printed date is the host's local calendar day (no forced UTC), so a
+  // shot taken near local midnight still shows that day.
   try {
     return new Intl.DateTimeFormat("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
-      timeZone: "UTC",
     }).format(parsedDate);
   } catch {
-    return parsedDate.toLocaleDateString("en-GB", { timeZone: "UTC" });
+    return parsedDate.toLocaleDateString("en-GB");
   }
 }
 

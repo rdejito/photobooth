@@ -116,6 +116,29 @@ describe("composeGroupShot", () => {
     expect(desktopSourceW).toBeLessThan(1280);
   });
 
+  it("keeps tile slots for participants without video instead of re-tiling", () => {
+    const video = { width: 320, height: 240 };
+    composeGroupShot([
+      { video, label: "A" },
+      { video, label: "B" },
+      { label: "No camera" },
+      { video, label: "D" },
+    ]);
+
+    // The missing participant occupies its 2x2 slot (left dark); the other
+    // three keep the slots the live crop guide predicted for a group of 4.
+    expect(context.drawImage).toHaveBeenCalledTimes(3);
+    for (const call of context.drawImage.mock.calls) {
+      expect(call[7]).toBeCloseTo(GROUP_SHOT_WIDTH / 2, 6);
+      expect(call[8]).toBeCloseTo(GROUP_SHOT_HEIGHT / 2, 6);
+    }
+    expect(context.translate.mock.calls).toEqual([
+      [GROUP_SHOT_WIDTH / 2, 0],
+      [GROUP_SHOT_WIDTH, 0],
+      [GROUP_SHOT_WIDTH, GROUP_SHOT_HEIGHT / 2],
+    ]);
+  });
+
   it("returns an empty group canvas when no participant has a video", () => {
     const canvas = composeGroupShot([{ label: "No camera" }, null]);
 

@@ -35,12 +35,19 @@ export function composeGroupShot(participants, width = GROUP_SHOT_WIDTH, height 
   context.fillStyle = "#171423";
   context.fillRect(0, 0, width, height);
 
-  const members = (participants || []).filter((participant) => participant?.video);
-  if (!members.length) return canvas;
+  const allParticipants = participants || [];
+  if (!allParticipants.length) return canvas;
 
-  const frames = groupTileFrames(members.length);
+  // Tile over every participant, including any without video (their slot is
+  // left dark): the live crop guide tiles by the same participant count, so
+  // filtering here would re-tile the group and diverge from the preview.
+  // The capture sequence guarantees videos in the app flow; this keeps the
+  // composition aligned for sparse direct calls too.
+  const frames = groupTileFrames(allParticipants.length);
 
-  members.forEach(({ video }, index) => {
+  allParticipants.forEach((participant, index) => {
+    const video = participant?.video;
+    if (!video) return;
     const frame = frames[index];
     const tileX = frame.x * width;
     const tileY = frame.y * height;
@@ -53,7 +60,7 @@ export function composeGroupShot(participants, width = GROUP_SHOT_WIDTH, height 
       y: sourceY,
       width: sourceWidth,
       height: sourceHeight,
-    } = groupTileSourceRect(videoWidth, videoHeight, members.length, width, height);
+    } = groupTileSourceRect(videoWidth, videoHeight, allParticipants.length, width, height);
 
     context.save();
     context.translate(tileX + tileWidth, tileY);
