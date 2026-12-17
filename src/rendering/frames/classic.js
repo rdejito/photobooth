@@ -1,15 +1,10 @@
+import { drawSlotPhoto } from "./units.js";
 import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-} from "./units.js";
-import {
+  beginFrame,
   clampTextToWidth,
+  drawSlotRails,
   fontStack,
   getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
 } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
 
@@ -46,19 +41,12 @@ function drawRail(context, x, y, width, height) {
 }
 
 export function renderClassic(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width, height } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = width;
-  canvas.height = height;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
+  const { width, height, labels, slots, anchors, frames } = beginFrame(
+    canvas,
+    context,
+    participants,
+    options,
+  );
 
   const paper = getCachedBackground({
     key: "classic:paper",
@@ -74,11 +62,7 @@ export function renderClassic(canvas, context, participants, options = {}) {
   });
   context.drawImage(paper, 0, 0);
 
-  const top = slots[0].y;
-  const bottom = Math.max(...slots.map((slot) => slot.y + slot.height));
-  const railWidth = 14;
-  drawRail(context, 10, top, railWidth, bottom - top);
-  drawRail(context, width - 10 - railWidth, top, railWidth, bottom - top);
+  drawSlotRails(context, slots, width, 10, drawRail);
 
   const headerY = anchors.title.y - (anchors.title.size - 10);
   context.textAlign = "center";

@@ -6,18 +6,12 @@
  * between themes. Ornaments and copy live in sibling modules; this entry
  * point lays out the frame.
  */
+import { drawSlotPhoto } from "../units.js";
 import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-} from "../units.js";
-import {
+  beginFrame,
+  drawSparkle,
   fontStack,
   getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
-  drawSparkle,
 } from "../shared.js";
 import { frameBorderWidth } from "../../../lib/constants.js";
 import { POP_PALETTES } from "./palettes.js";
@@ -26,19 +20,12 @@ import { drawAssignments, drawTitle } from "./copy.js";
 
 export function renderPopTheme(themeKey, canvas, context, participants, options = {}) {
   const palette = POP_PALETTES[themeKey] || POP_PALETTES.pop;
-  const layout = options.layout;
-  const { width, height } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = width;
-  canvas.height = height;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
+  const { layout, width, height, labels, slots, anchors, frames } = beginFrame(
+    canvas,
+    context,
+    participants,
+    options,
+  );
 
   // 1. Background + pattern (cached offscreen, per size).
   const background = getCachedBackground({

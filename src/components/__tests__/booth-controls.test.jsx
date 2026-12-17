@@ -60,9 +60,9 @@ describe("MUI booth controls", () => {
       "MuiTypography-root",
     );
     expect(screen.getByRole("button", { name: /take photo/i })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /^camera off$/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /^camera$/i })).toHaveAttribute(
       "aria-pressed",
-      "false",
+      "true",
     );
     expect(screen.getByText(/pick a photo frame/i)).toBeInTheDocument();
   });
@@ -74,7 +74,7 @@ describe("MUI booth controls", () => {
       screen.getByRole("button", { name: /take photo/i }).querySelector("svg"),
     ).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: /^camera off$/i }).querySelector("svg"),
+      screen.getByRole("button", { name: /^camera$/i }).querySelector("svg"),
     ).toBeNull();
   });
 

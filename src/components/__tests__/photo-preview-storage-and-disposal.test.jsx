@@ -54,6 +54,14 @@ describe("PhotoPreview dismissal and actions", () => {
     hidePreview: () => {},
   };
 
+  it("names the preview dialog after its title", () => {
+    render(<PhotoPreview {...previewProps} />);
+
+    expect(
+      screen.getByRole("dialog", { name: /latest group photo/i }),
+    ).toBeInTheDocument();
+  });
+
   it("lets a guest dismiss the preview without the host's discard confirm", () => {
     const hidePreview = vi.fn();
     render(<PhotoPreview {...previewProps} hidePreview={hidePreview} />);

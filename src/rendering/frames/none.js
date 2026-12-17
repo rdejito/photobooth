@@ -1,24 +1,10 @@
-import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-} from "./units.js";
-import { normalizeParticipants } from "./shared.js";
+import { drawSlotPhoto } from "./units.js";
+import { beginFrame } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
 
 /** Plain unframed photos on a soft dark background — the literal "no frame". */
 export function renderNone(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width, height } = getDesignUnits(layout);
-  const slots = getSlotRects(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = width;
-  canvas.height = height;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
+  const { width, height, slots, frames } = beginFrame(canvas, context, participants, options);
   context.fillStyle = "#202124";
   context.fillRect(0, 0, width, height);
 

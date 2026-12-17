@@ -62,10 +62,10 @@ export default function PhotoControls({
         <ActionButton
           onClick={toggleCamera}
           variant="secondary"
-          ariaPressed={!cameraEnabled}
+          ariaPressed={cameraEnabled}
           sx={photoControlSlotStyles.camera}
         >
-          {cameraEnabled ? "Camera off" : "Camera on"}
+          Camera
         </ActionButton>
         <ActionButton
           onClick={toggleGallery}

@@ -1,15 +1,9 @@
+import { drawSlotPhoto } from "./units.js";
 import {
-  drawSlotPhoto,
-  getDesignUnits,
-  getSlotRects,
-  getTemplateAnchors,
-} from "./units.js";
-import {
+  beginFrame,
   clampTextToWidth,
   fontStack,
   getCachedBackground,
-  normalizeParticipants,
-  resolveFrameLabels,
 } from "./shared.js";
 import { frameBorderWidth } from "../../lib/constants.js";
 
@@ -45,6 +39,15 @@ function drawScanlines(context, width, height) {
   context.restore();
 }
 
+/** One L-shaped bracket corner at (x, y), extending by sx/sy signs. */
+function drawBracket(context, x, y, size, sx, sy) {
+  context.beginPath();
+  context.moveTo(x + sx * size, y);
+  context.lineTo(x, y);
+  context.lineTo(x, y + sy * size);
+  context.stroke();
+}
+
 /** Cyan/magenta corner brackets framing the whole canvas. */
 function drawCornerBrackets(context, width, height) {
   const size = 46;
@@ -60,11 +63,7 @@ function drawCornerBrackets(context, width, height) {
     context.lineWidth = 4;
     context.shadowColor = context.strokeStyle;
     context.shadowBlur = 14;
-    context.beginPath();
-    context.moveTo(x + sx * size, y);
-    context.lineTo(x, y);
-    context.lineTo(x, y + sy * size);
-    context.stroke();
+    drawBracket(context, x, y, size, sx, sy);
     context.restore();
   });
 }
@@ -84,11 +83,7 @@ function drawSlotBrackets(context, slot) {
   context.shadowColor = MAGENTA;
   context.shadowBlur = 10;
   corners.forEach(({ x, y, sx, sy }) => {
-    context.beginPath();
-    context.moveTo(x + sx * size, y);
-    context.lineTo(x, y);
-    context.lineTo(x, y + sy * size);
-    context.stroke();
+    drawBracket(context, x, y, size, sx, sy);
   });
   context.restore();
 }
@@ -129,19 +124,8 @@ function drawSmileTag(context, x, y) {
 }
 
 export function renderCyberpunk(canvas, context, participants, options = {}) {
-  const layout = options.layout;
-  const { width: designWidth, height: designHeight } = getDesignUnits(layout);
-  const labels = resolveFrameLabels(options);
-  const slots = getSlotRects(layout);
-  const anchors = getTemplateAnchors(layout);
-  const frames = options.groupShots?.length
-    ? options.groupShots
-    : normalizeParticipants(participants);
-
-  canvas.width = designWidth;
-  canvas.height = designHeight;
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, designWidth, designHeight);
+  const { width: designWidth, height: designHeight, labels, slots, anchors, frames } =
+    beginFrame(canvas, context, participants, options);
 
   const background = getCachedBackground({
     key: "cyberpunk:bg",
@@ -185,7 +169,6 @@ export function renderCyberpunk(canvas, context, participants, options = {}) {
 
   context.save();
   context.font = `400 20px ${fontStack("shareTechMono")}`;
-  context.textAlign = "center";
   context.textBaseline = "alphabetic";
   context.fillStyle = CYAN;
   // Inset from the right corner bracket so the label never overlaps it.
