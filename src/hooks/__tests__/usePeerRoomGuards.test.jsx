@@ -115,6 +115,48 @@ describe("usePeerRoom late-callback guards", () => {
     expect(destroyMock).not.toHaveBeenCalled();
   });
 
+  it("ignores a connection-failed callback from a replaced session", async () => {
+    render(<Harness />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    const staleOptions = sessionRef.current.options;
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("leave-room"));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    destroyMock.mockClear();
+
+    await act(() => {
+      staleOptions.onConnectionFailed("stale failure");
+    });
+
+    expect(destroyMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("stage").textContent).toBe("call");
+    expect(readRejoinSession()).not.toBeNull();
+  });
+
+  it("toggles the video track and session camera state", async () => {
+    render(<Harness />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("join-room"));
+    });
+    const track = { enabled: true };
+    sessionRef.current.stream = { getVideoTracks: () => [track] };
+    sessionRef.current.setCameraEnabled = vi.fn();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("toggle-camera"));
+    });
+
+    expect(track.enabled).toBe(false);
+    expect(sessionRef.current.setCameraEnabled).toHaveBeenCalledWith(false);
+    expect(screen.getByTestId("camera-on").textContent).toBe("false");
+  });
+
   it("does not save a rejoin entry when camera access fails", async () => {
     Object.defineProperty(window.navigator, "mediaDevices", {
       configurable: true,
