@@ -16,6 +16,7 @@ import { galleryImageStyles } from "../../theme/styles/galleryCard.js";
 import { roomCodeCardStyles } from "../../theme/styles/boothIntro.js";
 import { framePickerStyles } from "../../theme/styles/framePicker.js";
 import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
+import { photoPreviewActionsStyles } from "../../theme/styles/photoPreview.js";
 import { DESIGN_UNITS } from "../../rendering/frames/units/designUnits.js";
 
 describe("home short landscape regression", () => {
@@ -105,6 +106,11 @@ describe("mobile polish nits regression", () => {
     expect(galleryPanelStyles.header[phone]).toMatchObject({
       position: "sticky",
     });
+  });
+
+  it("keeps preview actions in flow on phones instead of floating sticky", () => {
+    expect(photoPreviewActionsStyles[phone].position).toBeUndefined();
+    expect(photoPreviewActionsStyles[phone].flexDirection).toBe("column");
   });
 
   it("ellipsises long participant names inside tile labels", () => {

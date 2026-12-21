@@ -115,6 +115,17 @@ export default function PhotoPreview({
                 />
               </>
             )}
+            <Typography
+              role={galleryStatus ? "status" : undefined}
+              sx={photoPreviewCaptionStyles}
+            >
+              {galleryStatus ||
+                (canCustomize
+                  ? "Choose the frame and layout, then save your finished photo to the snapshots."
+                  : photoPending
+                    ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
+                    : "Saved to your snapshots")}
+            </Typography>
             <Box sx={photoPreviewActionsStyles}>
               {canCustomize && (
                 <ActionButton onClick={savePhoto} variant="primary">
@@ -132,17 +143,6 @@ export default function PhotoPreview({
                 </ActionButton>
               )}
             </Box>
-            <Typography
-              role={galleryStatus ? "status" : undefined}
-              sx={photoPreviewCaptionStyles}
-            >
-              {galleryStatus ||
-                (canCustomize
-                  ? "Choose the frame and layout, then save your finished photo to the snapshots."
-                  : photoPending
-                    ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
-                    : "Saved to your snapshots")}
-            </Typography>
           </Box>
         </DialogContent>
       </Dialog>
