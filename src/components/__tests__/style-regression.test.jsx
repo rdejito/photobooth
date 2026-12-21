@@ -14,6 +14,7 @@ import {
   homeShellStyles,
 } from "../../theme/styles/homeTemplate.js";
 import { joinActionsGridStyles } from "../../theme/styles/joinRoomPanel.js";
+import { boothShellStyles as boothAppShellStyles } from "../../theme/styles/boothShell.js";
 
 describe("MUI setup docs and build coverage", () => {
   it("documents MUI/Emotion and retains the developer build instructions", async () => {
@@ -156,6 +157,28 @@ describe("home short landscape regression", () => {
     expect(joinActionsGridStyles["@media (min-width: 641px)"]).toMatchObject({
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     });
+  });
+});
+
+describe("safe-area padding regression", () => {
+  it("adds booth insets to the base padding instead of replacing it", () => {
+    const phone = boothAppShellStyles["@media (max-width: 640px)"];
+    expect(phone.paddingRight).toContain("clamp(12px, 2vw, 28px)");
+    expect(phone.paddingRight).toContain("env(safe-area-inset-right");
+    expect(phone.paddingLeft).toContain("env(safe-area-inset-left");
+    expect(phone.paddingBottom).toContain("10px");
+    expect(phone.paddingBottom).toContain("env(safe-area-inset-bottom");
+    expect(phone.paddingTop).toContain("env(safe-area-inset-top");
+  });
+
+  it("floors home gutters at the side insets on phone ranges", () => {
+    const phone = homeShellStyles["@media (max-width: 640px)"];
+    expect(phone.paddingTop).toContain("env(safe-area-inset-top");
+    expect(phone.paddingRight).toContain("env(safe-area-inset-right");
+    expect(phone.paddingLeft).toContain("max(clamp(16px, 5vw, 24px)");
+    const shortLandscape =
+      homeShellStyles["@media (orientation: landscape) and (max-height: 500px)"];
+    expect(shortLandscape.paddingRight).toContain("env(safe-area-inset-right");
   });
 });
 

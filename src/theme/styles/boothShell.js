@@ -3,12 +3,19 @@ import { PHONE, SHORT_LANDSCAPE } from "../breakpoints.js";
 /**
  * MUI styles for the locked booth screen shell in App: the full-viewport
  * dark gradient frame with safe-area padding on phone breakpoints.
+ *
+ * Insets are added to the base padding (0 / clamp(12px, 2vw, 28px) / 10px),
+ * never substituted for it: a plain `env(..., 0px)` override collapsed the
+ * gutters on notch-free devices and let a landscape notch inset (~47px)
+ * replace the intended 12px clamp wholesale.
  */
 const boothSafeAreaStyles = {
-  paddingTop: "env(safe-area-inset-top, 0px)",
-  paddingRight: "env(safe-area-inset-right, 0px)",
-  paddingBottom: "env(safe-area-inset-bottom, 0px)",
-  paddingLeft: "env(safe-area-inset-left, 0px)",
+  paddingTop: "calc(0px + env(safe-area-inset-top, 0px))",
+  paddingRight:
+    "calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-right, 0px))",
+  paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+  paddingLeft:
+    "calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-left, 0px))",
 };
 
 export const boothShellStyles = {
