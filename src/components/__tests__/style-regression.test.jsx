@@ -15,6 +15,8 @@ import {
 } from "../../theme/styles/homeTemplate.js";
 import { joinActionsGridStyles } from "../../theme/styles/joinRoomPanel.js";
 import { boothShellStyles as boothAppShellStyles } from "../../theme/styles/boothShell.js";
+import { galleryImageStyles } from "../../theme/styles/galleryCard.js";
+import { DESIGN_UNITS } from "../../rendering/frames/units/designUnits.js";
 
 describe("MUI setup docs and build coverage", () => {
   it("documents MUI/Emotion and retains the developer build instructions", async () => {
@@ -179,6 +181,18 @@ describe("safe-area padding regression", () => {
     const shortLandscape =
       homeShellStyles["@media (orientation: landscape) and (max-height: 500px)"];
     expect(shortLandscape.paddingRight).toContain("env(safe-area-inset-right");
+  });
+});
+
+describe("gallery thumbnail aspect regression", () => {
+  it("matches each layout's design canvas aspect instead of forcing 4:3", () => {
+    for (const [layout, { width, height }] of Object.entries(DESIGN_UNITS)) {
+      expect(galleryImageStyles(layout).aspectRatio).toBe(`${width} / ${height}`);
+    }
+    expect(galleryImageStyles("unknown-layout").aspectRatio).toBe("4 / 3");
+    expect(galleryImageStyles().aspectRatio).toBe(
+      galleryImageStyles("single-horizontal").aspectRatio,
+    );
   });
 });
 

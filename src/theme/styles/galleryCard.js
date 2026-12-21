@@ -16,6 +16,8 @@ export const galleryCardStyles = {
   image: {
     display: "block",
     width: "100%",
+    // Fallback only: galleryImageStyles below sets the entry's own layout
+    // aspect, since the strip canvases are nothing like 4:3.
     aspectRatio: "4 / 3",
     objectFit: "cover",
     border: "1px solid rgba(255,255,255,0.16)",
@@ -56,3 +58,23 @@ export const galleryCardStyles = {
     "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
   },
 };
+
+/**
+ * Thumbnail aspect per layout, mirroring the design canvas sizes in
+ * `rendering/frames/units/designUnits.js` (a regression test pins the two
+ * together). Strip layouts need their true aspect: forcing 4:3 cover cropped
+ * single-horizontal to its centre quarter and single-vertical to a fifth of
+ * its height. Unknown/legacy layouts keep the 4:3 fallback.
+ */
+const LAYOUT_ASPECTS = {
+  "single-horizontal": "1280 / 360",
+  "single-vertical": "340 / 1090",
+  "grid-2x2": "720 / 696",
+};
+
+export function galleryImageStyles(layout = "single-horizontal") {
+  return {
+    ...galleryCardStyles.image,
+    aspectRatio: LAYOUT_ASPECTS[layout] ?? galleryCardStyles.image.aspectRatio,
+  };
+}
