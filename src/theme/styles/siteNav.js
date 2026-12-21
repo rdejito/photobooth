@@ -1,3 +1,5 @@
+import { SHORT_LANDSCAPE } from "../breakpoints.js";
+
 /**
  * MUI styles for the Home page navigation bar (SiteNav): the brand lockup and
  * the "live" status note.
@@ -13,6 +15,7 @@ export const siteNavStyles = {
     "@media (max-width: 850px) and (min-width: 681px)": { minHeight: 68 },
     "@media (max-width: 680px)": { minHeight: 62 },
     "@media (max-height: 720px) and (min-width: 851px)": { minHeight: 64 },
+    [SHORT_LANDSCAPE]: { minHeight: 62 },
   },
   brand: {
     display: "inline-flex",
