@@ -143,7 +143,7 @@ export const roomCodeCardStyles = {
     "& > span": { fontSize: 11 },
     "& > strong": { fontSize: 17 },
     "& > small": { display: "none" },
-    "& .MuiButton-root": { mt: 0.125, px: 0.75, py: 0.375, fontSize: 11 },
+    "& .MuiButton-root": { mt: 0.125, px: 0.75, py: 0.375, fontSize: 11, minHeight: 44 },
   },
   [PHONE_PORTRAIT]: {
     display: "grid",
@@ -181,7 +181,7 @@ export const roomCodeCardStyles = {
     "& > small": { display: "none" },
     "& .MuiButton-root": {
       alignSelf: "stretch",
-      minHeight: 40,
+      minHeight: 44,
       px: 0.75,
       py: 0.5,
       fontSize: 11,

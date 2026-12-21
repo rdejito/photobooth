@@ -99,4 +99,11 @@ export const videoPreviewStyles = {
   },
   // The green "live" indicator is a StatusDot atom rendered by VideoPreview.
   selfTag: { color: "#e9b69a", fontSize: 11, fontWeight: 700, letterSpacing: 0.8 },
+  /** Participant name inside the label pill: ellipsise instead of clipping. */
+  labelText: {
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
 };

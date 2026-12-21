@@ -39,12 +39,12 @@ export const galleryCardStyles = {
   },
   layoutLabel: {
     color: "rgba(255,250,247,0.48)",
-    fontSize: 9,
+    fontSize: 10,
     [PHONE]: { fontSize: 11 },
   },
   timeLabel: {
     color: "rgba(255,250,247,0.48)",
-    fontSize: 9,
+    fontSize: 10,
     [PHONE]: { fontSize: 11 },
   },
   actions: { display: "flex", gap: 0.75 },

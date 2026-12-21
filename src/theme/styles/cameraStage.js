@@ -48,7 +48,7 @@ export const cameraStageStyles = {
     mb: 1.125,
     ml: 0.25,
     color: "rgba(255,250,247,0.55)",
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: 700,
     letterSpacing: 1.4,
     // Float the label over the first tile instead of spending a stage row.
@@ -64,7 +64,7 @@ export const cameraStageStyles = {
       border: "1px solid rgba(255,255,255,0.14)",
       borderRadius: "99px",
       backgroundColor: "rgba(22,19,30,0.72)",
-      fontSize: 8,
+      fontSize: 10,
       backdropFilter: "blur(8px)",
     },
   },
@@ -180,7 +180,7 @@ export const waitingBannerStyles = {
     left: 1,
     maxWidth: "calc(100% - 16px)",
     p: "4px 8px",
-    fontSize: 9,
+    fontSize: 10,
   },
   // On portrait phones the stage hugs the tile grid, so there is no dead
   // band at its bottom for the pill to float in: sit it in flow under the

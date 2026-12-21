@@ -27,10 +27,14 @@ export const framePickerStyles = {
     overflowY: "auto",
     overscrollBehavior: "contain",
     p: 0.125,
+    // On phones the picker lives inside the preview bottom sheet, which owns
+    // the scroll: a nested picker scroll region traps touch drags that
+    // start on the grid, so let the sheet scroll instead.
     [PHONE]: {
       gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))",
       gap: 0.75,
-      maxHeight: 240,
+      maxHeight: "none",
+      overflowY: "visible",
     },
   },
   note: {
