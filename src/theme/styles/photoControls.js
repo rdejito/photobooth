@@ -70,7 +70,7 @@ export const photoControlsPanelStyles = {
     p: 0.75,
     borderRadius: "12px",
     borderColor: "rgba(255,255,255,0.10)",
-    "& .MuiButton-root": { minHeight: 40, px: 0.5, fontSize: 11 },
+    "& .MuiButton-root": { minHeight: 44, px: 0.5, fontSize: 11 },
   },
 };
 

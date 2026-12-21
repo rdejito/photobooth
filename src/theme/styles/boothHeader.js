@@ -63,7 +63,7 @@ export const connectionPillStyles = {
     boxShadow: "0 0 10px rgba(201,223,178,0.65)",
   },
   [PHONE]: { gap: 0.625, px: 1, py: 0.5, fontSize: 10 },
-  [SHORT_LANDSCAPE]: { gap: 0.5, px: 0.875, py: 0.375, fontSize: 9 },
+  [SHORT_LANDSCAPE]: { gap: 0.5, px: 0.875, py: 0.375, fontSize: 10 },
 };
 
 // The connection dot itself is a StatusDot atom rendered inside the pill; the

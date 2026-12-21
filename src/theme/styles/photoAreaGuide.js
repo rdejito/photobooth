@@ -31,7 +31,7 @@ export const photoAreaGuideStyles = {
     borderRadius: "4px",
     backgroundColor: "rgba(22,19,30,0.62)",
     color: "rgba(255,250,247,0.9)",
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: 700,
     letterSpacing: 0.6,
     lineHeight: 1.3,

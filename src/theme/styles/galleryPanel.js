@@ -19,7 +19,20 @@ export const galleryPanelStyles = {
     gap: 1.5,
     mb: 2,
     p: 0,
-    [PHONE]: { mb: 1.5, gap: 1 },
+    // Sticky within the phone bottom sheet (negative margin cancels the
+    // wrapper's top padding; paddingBottom replaces the old margin-bottom
+    // spacing) so the close button stays reachable over a long gallery.
+    [PHONE]: {
+      position: "sticky",
+      top: "-12px",
+      zIndex: 2,
+      marginTop: "-12px",
+      paddingTop: "12px",
+      paddingBottom: "12px",
+      marginBottom: 0,
+      backgroundColor: "#1e1a28",
+      gap: 1,
+    },
   },
   kicker: {
     mb: 0.5,

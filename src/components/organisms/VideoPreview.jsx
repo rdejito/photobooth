@@ -159,7 +159,9 @@ export default function VideoPreview({
       {showPhotoArea && <PhotoAreaGuide />}
       <Box component="div" data-live={showPhotoArea} sx={videoPreviewStyles.label}>
         <StatusDot size={6} color={showPhotoArea ? "#c9dfb2" : "rgba(255,255,255,0.35)"} />
-        {label}
+        <Box component="span" sx={videoPreviewStyles.labelText}>
+          {label}
+        </Box>
         {muted && (
           <Typography component="span" sx={videoPreviewStyles.selfTag}>
             YOU

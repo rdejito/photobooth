@@ -28,7 +28,7 @@ export const homeHeroCopyStyles = {
     fontWeight: 700,
     letterSpacing: 2,
     "& span": { color: "#f4c66d", fontSize: 16 },
-    [HOME_TINY]: { fontSize: 8, letterSpacing: 1.4 },
+    [HOME_TINY]: { fontSize: 10, letterSpacing: 1.4 },
   },
   title: {
     margin: "22px 0 18px",
@@ -121,6 +121,6 @@ export const homePointStyles = {
     mt: 0.375,
     color: "rgba(255,250,247,0.48)",
     fontSize: 11,
-    [PHONE]: { fontSize: 9, lineHeight: 1.4 },
+    [PHONE]: { fontSize: 10, lineHeight: 1.4 },
   },
 };

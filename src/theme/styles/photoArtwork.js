@@ -29,7 +29,12 @@ export const photoArtworkStyles = {
       alignSelf: "center",
       mt: "clamp(80px, 25vw, 112px)",
       pt: 0,
-      "& .photo-art": { top: -106, transform: "translateX(-50%) scale(0.73)" },
+      // Scale shrinks with the viewport below ~360px so the fixed 360px
+      // artwork never exceeds the shell width (horizontal overflow).
+      "& .photo-art": {
+        top: -106,
+        transform: "translateX(-50%) scale(min(0.73, calc(100vw / 490)))",
+      },
     },
     [WIDE_SHORT]: {
       pt: "86px",

@@ -53,8 +53,8 @@ export const siteNavStyles = {
     gap: 1.125,
     color: "rgba(255,250,247,0.58)",
     fontSize: 12,
-    [PHONE]: { maxWidth: 138, fontSize: 9 },
-    [HOME_TINY]: { maxWidth: 118, gap: 0.75, fontSize: 8 },
+    [PHONE]: { maxWidth: 138, fontSize: 10 },
+    [HOME_TINY]: { maxWidth: 118, gap: 0.75, fontSize: 10 },
   },
   // The live dot itself is a StatusDot atom sized/coloured by SiteNav.
 };
