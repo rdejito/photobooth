@@ -3,7 +3,10 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { getFrameLabel, getLayoutLabel } from "../../lib/utils.js";
 import { galleryButtonStyles } from "../../theme/styles/galleryPanel.js";
-import { galleryCardStyles } from "../../theme/styles/galleryCard.js";
+import {
+  galleryCardStyles,
+  galleryImageStyles,
+} from "../../theme/styles/galleryCard.js";
 
 /**
  * GalleryCard — a single saved snapshot: the image, its frame/layout/time meta
@@ -21,7 +24,7 @@ export default function GalleryCard({ photo, onDownload, onDelete }) {
         component="img"
         src={photo.dataUrl}
         alt={`Snapshot from ${photo.takenAt}`}
-        sx={galleryCardStyles.image}
+        sx={galleryImageStyles(photo.layout)}
       />
       <Box sx={galleryCardStyles.meta}>
         <Typography component="strong" sx={galleryCardStyles.frameLabel}>
