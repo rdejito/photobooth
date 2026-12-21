@@ -4,7 +4,7 @@ import { PHONE } from "../breakpoints.js";
  * MUI styles for the photo preview dialog (PhotoPreview): the transparent
  * dialog chrome, the framed image, the optional event-name field and the
  * save/download/take-another action row. On a phone the dialog becomes a
- * full-width bottom sheet with a sticky action bar.
+ * full-width bottom sheet and the actions stack full-width at its end.
  */
 export const photoPreviewEditorStyles = {
   display: "grid",
@@ -116,17 +116,16 @@ export const photoPreviewActionsStyles = {
   justifyContent: "center",
   gap: 1,
   mt: 0.25,
+  // In flow at the end of the sheet: a sticky bar floated over the pickers
+  // while scrolling (inset from the sheet edges, caption sliding under it)
+  // and read as broken rather than docked.
   [PHONE]: {
-    position: "sticky",
-    zIndex: 1,
-    bottom: 0,
     flexDirection: "column",
     alignItems: "stretch",
     gap: 0.75,
     pt: 1,
     pb: 0.25,
     mt: 0,
-    backgroundColor: "#201c2a",
     "& .MuiButton-root": { minHeight: 48, fontSize: 14 },
   },
 };
