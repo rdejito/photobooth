@@ -12,9 +12,11 @@ import {
  * MUI styles for the camera stage (CameraStage): the framed video grid, its
  * label, and the countdown / waiting overlays that float above it.
  *
- * On a portrait phone the stage is ordered above the share panel, and the
- * workspace gives the stage all the leftover height while the share panel and
- * the dock keep their content height.
+ * On a portrait phone the stage is ordered above the share panel and hugs
+ * the tile grid (see the videoGroup budget below) instead of stretching to
+ * the leftover row height, which left dead bands inside the frame above and
+ * below the aspect-locked tiles. The share panel and dock keep their content
+ * height at the bottom of the screen.
  */
 export const cameraStageStyles = {
   stage: {
@@ -33,7 +35,10 @@ export const cameraStageStyles = {
     // Phone surfaces share one radius and border alpha with the share panel and
     // the control dock, so the three stacked blocks read as one system.
     [PHONE]: { p: 1.125, borderColor: "rgba(255,255,255,0.10)", borderRadius: "14px" },
-    [PHONE_PORTRAIT]: { order: 1 },
+    // Hug the budgeted tile grid at the top of the leftover row cell; the
+    // slack stays outside the frame (booth background) instead of banding
+    // the tiles inside it.
+    [PHONE_PORTRAIT]: { order: 1, alignSelf: "start" },
     [TINY_PORTRAIT]: { p: 1 },
   },
   stageLabel: {
@@ -83,10 +88,17 @@ export const cameraStageStyles = {
     [TABLET]: { gap: 1.25 },
     [PHONE]: { gap: 0.75 },
     [NARROW]: { gap: 0.5 },
+    // Portrait phones size tiles width-first inside a dvh budget (see
+    // useCameraTileSizing), so the hook can collapse the group to the tiles'
+    // content height and the stage frame hugs it. Tiny portrait hides the
+    // intro headline (boothIntro styles), so its chrome is shorter and the
+    // stage may claim a larger share of the viewport height.
     [PHONE_PORTRAIT]: {
       gap: 0.5,
+      flex: "none",
+      "--tile-max-height": "42dvh",
     },
-    [TINY_PORTRAIT]: { gap: 0.375 },
+    [TINY_PORTRAIT]: { gap: 0.375, "--tile-max-height": "52dvh" },
   },
 };
 
@@ -169,6 +181,16 @@ export const waitingBannerStyles = {
     maxWidth: "calc(100% - 16px)",
     p: "4px 8px",
     fontSize: 9,
+  },
+  // On portrait phones the stage hugs the tile grid, so there is no dead
+  // band at its bottom for the pill to float in: sit it in flow under the
+  // tiles instead of overlaying them.
+  [PHONE_PORTRAIT]: {
+    position: "relative",
+    right: "auto",
+    bottom: "auto",
+    left: "auto",
+    mt: 0.75,
   },
 };
 
