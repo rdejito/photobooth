@@ -13,6 +13,7 @@ import {
   homeHeroStyles,
   homeShellStyles,
 } from "../../theme/styles/homeTemplate.js";
+import { joinActionsGridStyles } from "../../theme/styles/joinRoomPanel.js";
 
 describe("MUI setup docs and build coverage", () => {
   it("documents MUI/Emotion and retains the developer build instructions", async () => {
@@ -144,6 +145,16 @@ describe("home short landscape regression", () => {
     expect(homeHeroStyles[shortLandscape]).toMatchObject({
       display: "flex",
       flexDirection: "column",
+    });
+  });
+
+  it("switches home phone layout at the booth 640px step, not 680px", () => {
+    expect(homeHeroStyles["@media (max-width: 640px)"]).toMatchObject({
+      display: "flex",
+    });
+    expect(homeHeroStyles["@media (max-width: 680px)"]).toBeUndefined();
+    expect(joinActionsGridStyles["@media (min-width: 641px)"]).toMatchObject({
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     });
   });
 });

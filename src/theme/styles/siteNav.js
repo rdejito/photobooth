@@ -1,4 +1,10 @@
-import { SHORT_LANDSCAPE } from "../breakpoints.js";
+import {
+  HOME_TABLET,
+  HOME_TINY,
+  PHONE,
+  SHORT_LANDSCAPE,
+  WIDE_SHORT,
+} from "../breakpoints.js";
 
 /**
  * MUI styles for the Home page navigation bar (SiteNav): the brand lockup and
@@ -12,9 +18,9 @@ export const siteNavStyles = {
     alignItems: "center",
     justifyContent: "space-between",
     borderBottom: "1px solid rgba(255,255,255,0.09)",
-    "@media (max-width: 850px) and (min-width: 681px)": { minHeight: 68 },
-    "@media (max-width: 680px)": { minHeight: 62 },
-    "@media (max-height: 720px) and (min-width: 851px)": { minHeight: 64 },
+    [HOME_TABLET]: { minHeight: 68 },
+    [PHONE]: { minHeight: 62 },
+    [WIDE_SHORT]: { minHeight: 64 },
     [SHORT_LANDSCAPE]: { minHeight: 62 },
   },
   brand: {
@@ -27,8 +33,8 @@ export const siteNavStyles = {
     letterSpacing: "-0.5px",
     textDecoration: "none",
     "&:focus-visible": { outline: "2px solid #f4c66d", outlineOffset: 3 },
-    "@media (max-width: 680px)": { gap: 1, fontSize: 15 },
-    "@media (max-width: 390px)": { fontSize: 13 },
+    [PHONE]: { gap: 1, fontSize: 15 },
+    [HOME_TINY]: { fontSize: 13 },
   },
   brandIcon: {
     display: "grid",
@@ -47,8 +53,8 @@ export const siteNavStyles = {
     gap: 1.125,
     color: "rgba(255,250,247,0.58)",
     fontSize: 12,
-    "@media (max-width: 680px)": { maxWidth: 138, fontSize: 9 },
-    "@media (max-width: 390px)": { maxWidth: 118, gap: 0.75, fontSize: 8 },
+    [PHONE]: { maxWidth: 138, fontSize: 9 },
+    [HOME_TINY]: { maxWidth: 118, gap: 0.75, fontSize: 8 },
   },
   // The live dot itself is a StatusDot atom sized/coloured by SiteNav.
 };

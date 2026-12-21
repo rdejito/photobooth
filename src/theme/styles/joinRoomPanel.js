@@ -1,3 +1,5 @@
+import { ABOVE_PHONE } from "../breakpoints.js";
+
 /**
  * MUI styles for the join/create room card (JoinRoomPanel). This is the one
  * light-surface component: a paper card with a rose accent, distinct from the
@@ -76,7 +78,7 @@ export const joinActionsGridStyles = {
   display: "grid",
   gridTemplateColumns: "1fr",
   gap: 1.5,
-  "@media (min-width: 640px)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+  [ABOVE_PHONE]: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
 };
 
 export const joinCreateButtonStyles = {
