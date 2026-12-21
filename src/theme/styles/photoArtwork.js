@@ -1,4 +1,9 @@
-import { SHORT_LANDSCAPE } from "../breakpoints.js";
+import {
+  HOME_TABLET,
+  PHONE,
+  SHORT_LANDSCAPE,
+  WIDE_SHORT,
+} from "../breakpoints.js";
 
 /**
  * MUI styles for the Home hero decoration (PhotoArtwork): the tilted instant
@@ -11,8 +16,7 @@ export const photoArtworkStyles = {
     maxWidth: 440,
     justifySelf: "end",
     pt: "110px",
-    "@media (max-width: 850px)": { "& .photo-art": { transform: "translateX(-50%) scale(0.86)" } },
-    "@media (max-width: 850px) and (min-width: 681px)": {
+    [HOME_TABLET]: {
       width: "min(560px, 100%)",
       maxWidth: "none",
       alignSelf: "center",
@@ -20,14 +24,14 @@ export const photoArtworkStyles = {
       p: 0,
       "& .photo-art": { top: -105, transform: "translateX(-50%) scale(0.78)" },
     },
-    "@media (max-width: 680px)": {
+    [PHONE]: {
       maxWidth: 440,
       alignSelf: "center",
       mt: "clamp(80px, 25vw, 112px)",
       pt: 0,
       "& .photo-art": { top: -106, transform: "translateX(-50%) scale(0.73)" },
     },
-    "@media (max-height: 720px) and (min-width: 851px)": {
+    [WIDE_SHORT]: {
       pt: "86px",
       "& .photo-art": { top: -92, transform: "translateX(-50%) scale(0.78)" },
     },

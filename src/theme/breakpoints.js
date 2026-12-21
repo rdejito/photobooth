@@ -25,3 +25,25 @@ export const SHORT_LANDSCAPE =
 /** Phone-sized or short-landscape: the screens that need the compact chrome. */
 export const COMPACT =
   "@media (max-width: 640px), (orientation: landscape) and (max-height: 500px)";
+
+/** Wider than a phone: the complement of PHONE, for steps that only need that. */
+export const ABOVE_PHONE = "@media (min-width: 641px)";
+
+/**
+ * Home tablet column range (641–850px): the hero stacks here instead of the
+ * desktop two-column grid. The phone step itself is PHONE above — home and
+ * booth now switch at the same 640px width.
+ */
+export const HOME_TABLET = "@media (min-width: 641px) and (max-width: 850px)";
+
+/**
+ * Home tiny phones (≤390px, the common small-phone CSS width). Deliberately
+ * not NARROW (380px, booth): home type/artwork steps were tuned at 390px.
+ */
+export const HOME_TINY = "@media (max-width: 390px)";
+
+/** Wide but short viewports (short desktop windows, large landscape phones). */
+export const WIDE_SHORT = "@media (max-height: 720px) and (min-width: 851px)";
+
+/** Very wide desktop step for the home hero. */
+export const XL_WIDE = "@media (min-width: 1440px)";
