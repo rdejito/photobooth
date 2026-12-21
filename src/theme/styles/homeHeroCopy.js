@@ -1,3 +1,5 @@
+import { SHORT_LANDSCAPE } from "../breakpoints.js";
+
 /**
  * MUI styles for the Home hero copy block (HomeHeroCopy): eyebrow, title,
  * description and the numbered "how it works" points.
@@ -8,6 +10,7 @@ export const homeHeroCopyStyles = {
     pb: 2.25,
     "@media (max-width: 850px) and (min-width: 681px)": { maxWidth: 680, p: 0 },
     "@media (max-width: 680px)": { p: 0 },
+    [SHORT_LANDSCAPE]: { maxWidth: 680, p: 0 },
   },
   eyebrow: {
     display: "inline-flex",

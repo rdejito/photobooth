@@ -9,6 +9,10 @@ import { cameraStageStyles } from "../../theme/styles/cameraStage.js";
 import { boothWorkspaceStyles } from "../../theme/styles/boothTemplate.js";
 import { photoControlsPanelStyles } from "../../theme/styles/photoControls.js";
 import { videoPreviewStyles } from "../../theme/styles/videoPreview.js";
+import {
+  homeHeroStyles,
+  homeShellStyles,
+} from "../../theme/styles/homeTemplate.js";
 
 describe("MUI setup docs and build coverage", () => {
   it("documents MUI/Emotion and retains the developer build instructions", async () => {
@@ -126,6 +130,21 @@ describe("booth button theme regression", () => {
 
   it("never lets a dock label wrap beside its icon", () => {
     expect(photoControlsPanelStyles["& .MuiButton-root"].whiteSpace).toBe("nowrap");
+  });
+});
+
+describe("home short landscape regression", () => {
+  const shortLandscape = "@media (orientation: landscape) and (max-height: 500px)";
+
+  it("scrolls instead of clipping the hero on wide short landscape phones", () => {
+    expect(homeShellStyles[shortLandscape]).toMatchObject({
+      overflow: "visible",
+      minHeight: "100svh",
+    });
+    expect(homeHeroStyles[shortLandscape]).toMatchObject({
+      display: "flex",
+      flexDirection: "column",
+    });
   });
 });
 

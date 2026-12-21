@@ -1,3 +1,5 @@
+import { SHORT_LANDSCAPE } from "../breakpoints.js";
+
 /**
  * MUI styles for the Home hero decoration (PhotoArtwork): the tilted instant
  * photos, their captions and the orbit rings behind them.
@@ -28,6 +30,17 @@ export const photoArtworkStyles = {
     "@media (max-height: 720px) and (min-width: 851px)": {
       pt: "86px",
       "& .photo-art": { top: -92, transform: "translateX(-50%) scale(0.78)" },
+    },
+    // Stacked short-landscape hero (see homeTemplate): centre the artwork +
+    // join card column like the tablet range, overriding the wide-short
+    // desktop placement above.
+    [SHORT_LANDSCAPE]: {
+      width: "min(560px, 100%)",
+      maxWidth: "none",
+      alignSelf: "center",
+      mt: "96px",
+      pt: 0,
+      "& .photo-art": { top: -105, transform: "translateX(-50%) scale(0.78)" },
     },
   },
   photoArt: {

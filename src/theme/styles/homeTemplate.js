@@ -1,3 +1,5 @@
+import { SHORT_LANDSCAPE } from "../breakpoints.js";
+
 /**
  * MUI styles for the Home page shell (HomeTemplate): the full-height page,
  * the two-column hero grid and the footer strip.
@@ -26,6 +28,16 @@ export const homeShellStyles = {
     px: "clamp(28px, 6vw, 56px)",
   },
   "@media (max-height: 720px) and (min-width: 851px)": { minHeight: "100vh" },
+  // A landscape phone can be wider than 850px while only ~430px tall
+  // (932×430): the wide-short rule above assumes a desktop window, so
+  // without this the shell stays overflow:hidden around a two-column hero
+  // taller than the viewport and the join card clips unreachable. Stack
+  // and scroll instead, like the ≤850px column ranges.
+  [SHORT_LANDSCAPE]: {
+    minHeight: "100svh",
+    overflow: "visible",
+    px: "clamp(20px, 6vw, 52px)",
+  },
 };
 
 /** Hero: copy beside the join card, collapsing to a column on small screens. */
@@ -62,6 +74,14 @@ export const homeHeroStyles = {
     width: "min(1320px, 100%)",
     gridTemplateColumns: "minmax(0, 1fr) minmax(400px, 480px)",
     gap: "clamp(72px, 8vw, 140px)",
+  },
+  // Short landscape stacks like the tablet column range (see shell note).
+  [SHORT_LANDSCAPE]: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 3,
+    padding: "35px 0 40px",
   },
 };
 
