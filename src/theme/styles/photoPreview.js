@@ -1,10 +1,12 @@
-import { PHONE } from "../breakpoints.js";
+import { DESKTOP, PHONE } from "../breakpoints.js";
 
 /**
  * MUI styles for the photo preview dialog (PhotoPreview): the transparent
  * dialog chrome, the framed image, the optional event-name field and the
  * save/download/take-another action row. On a phone the dialog becomes a
- * full-width bottom sheet and the actions stack full-width at its end.
+ * full-width bottom sheet and the actions stack full-width at its end. On
+ * desktop widths the host view splits (picture left sticky, choices right);
+ * guests keep the centred stack at every size.
  */
 export const photoPreviewEditorStyles = {
   display: "grid",
@@ -12,6 +14,24 @@ export const photoPreviewEditorStyles = {
   justifyItems: "center",
   gap: 1.25,
   [PHONE]: { width: "100%", gap: 1.125 },
+  [DESKTOP]: {
+    "&[data-split='true']": {
+      gridTemplateColumns: "minmax(0, 1.15fr) minmax(340px, 0.85fr)",
+      justifyItems: "stretch",
+      alignItems: "start",
+      width: "100%",
+      gap: 3,
+      "& [data-photo]": {
+        gridColumn: 1,
+        gridRow: "1 / -1",
+        position: "sticky",
+        top: "24px",
+        justifySelf: "center",
+        maxHeight: "calc(100dvh - 160px)",
+      },
+      "& > :not([data-photo])": { gridColumn: 2 },
+    },
+  },
 };
 
 export const photoPreviewImageStyles = {
@@ -65,6 +85,19 @@ export const photoPreviewDialogStyles = {
       borderRadius: "20px 20px 0 0",
       backgroundColor: "#201c2a",
       boxShadow: "0 -18px 50px rgba(0,0,0,0.4)",
+    },
+  },
+  // Wide host split (data-customize only set for the host): widen and pad
+  // the paper, top-align so the sticky picture column can pin while the
+  // choices column scrolls. Guests keep the centred 720px stack above.
+  [DESKTOP]: {
+    "&[data-customize='true'] .MuiDialog-paper": {
+      width: "min(1180px, calc(100% - 48px))",
+      maxWidth: 1180,
+      maxHeight: "calc(100% - 48px)",
+      m: "24px",
+      padding: "24px",
+      alignContent: "start",
     },
   },
 };

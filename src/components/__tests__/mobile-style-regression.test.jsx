@@ -16,7 +16,11 @@ import { galleryImageStyles } from "../../theme/styles/galleryCard.js";
 import { roomCodeCardStyles } from "../../theme/styles/boothIntro.js";
 import { framePickerStyles } from "../../theme/styles/framePicker.js";
 import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
-import { photoPreviewActionsStyles } from "../../theme/styles/photoPreview.js";
+import {
+  photoPreviewActionsStyles,
+  photoPreviewDialogStyles,
+  photoPreviewEditorStyles,
+} from "../../theme/styles/photoPreview.js";
 import { DESIGN_UNITS } from "../../rendering/frames/units/designUnits.js";
 
 describe("home short landscape regression", () => {
@@ -106,6 +110,23 @@ describe("mobile polish nits regression", () => {
     expect(galleryPanelStyles.header[phone]).toMatchObject({
       position: "sticky",
     });
+  });
+
+  it("splits the host preview only on desktop widths", () => {
+    const desktop = "@media (min-width: 1025px)";
+    const paper =
+      photoPreviewDialogStyles[desktop][
+        "&[data-customize='true'] .MuiDialog-paper"
+      ];
+    expect(paper).toMatchObject({ maxWidth: 1180, alignContent: "start" });
+
+    const split = photoPreviewEditorStyles[desktop]["&[data-split='true']"];
+    expect(split.gridTemplateColumns).toContain("minmax(340px");
+    expect(split["& [data-photo]"]).toMatchObject({
+      position: "sticky",
+      gridColumn: 1,
+    });
+    expect(split["& > :not([data-photo])"]).toMatchObject({ gridColumn: 2 });
   });
 
   it("keeps preview actions in flow on phones instead of floating sticky", () => {

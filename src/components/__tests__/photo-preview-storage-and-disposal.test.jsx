@@ -62,6 +62,20 @@ describe("PhotoPreview dismissal and actions", () => {
     ).toBeInTheDocument();
   });
 
+  it("marks only the host preview for the wide split view", () => {
+    const { rerender } = render(<PhotoPreview {...previewProps} canCustomize />);
+
+    expect(
+      document.querySelector(".MuiDialog-root[data-customize='true']"),
+    ).not.toBeNull();
+    expect(document.querySelector("[data-split='true']")).not.toBeNull();
+    expect(document.querySelector("[data-photo='true']")).not.toBeNull();
+
+    rerender(<PhotoPreview {...previewProps} />);
+
+    expect(document.querySelector("[data-split='true']")).toBeNull();
+  });
+
   it("lets a guest dismiss the preview without the host's discard confirm", () => {
     const hidePreview = vi.fn();
     render(<PhotoPreview {...previewProps} hidePreview={hidePreview} />);

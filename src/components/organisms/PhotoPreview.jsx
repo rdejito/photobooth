@@ -84,16 +84,21 @@ export default function PhotoPreview({
         open={visible}
         onClose={requestClose}
         aria-labelledby="photo-preview-title"
+        data-customize={canCustomize ? "true" : undefined}
         maxWidth={false}
         scroll="paper"
         sx={photoPreviewDialogStyles}
       >
         <DialogTitle id="photo-preview-title" sx={photoPreviewTitleStyles}>Latest group photo</DialogTitle>
         <DialogContent sx={photoPreviewContentStyles}>
-          <Box sx={photoPreviewEditorStyles}>
+          <Box
+            sx={photoPreviewEditorStyles}
+            data-split={canCustomize ? "true" : undefined}
+          >
             {imageData ? (
               <Box
                 component="img"
+                data-photo="true"
                 src={imageData}
                 alt="Your latest group photobooth picture"
                 sx={photoPreviewImageStyles}
