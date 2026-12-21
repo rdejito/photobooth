@@ -62,12 +62,24 @@ describe("camera stage breakpoint regression", () => {
     expect(videoGroup["@media (min-width: 1600px)"]).toEqual({ gap: 2 });
     expect(
       videoGroup["@media (max-width: 360px) and (orientation: portrait)"],
-    ).toEqual({ gap: 0.375 });
+    ).toEqual({ gap: 0.375, "--tile-max-height": "52dvh" });
 
     expect(stage["@media (min-width: 1600px)"]).toEqual({ p: 1.75 });
     expect(stage["@media (max-width: 360px) and (orientation: portrait)"]).toEqual({
       p: 1,
     });
+  });
+
+  it("hugs the tile grid on portrait phones instead of stretching over dead bands", () => {
+    const portrait = "@media (max-width: 640px) and (orientation: portrait)";
+    const tiny = "@media (max-width: 360px) and (orientation: portrait)";
+
+    expect(stage[portrait]).toMatchObject({ alignSelf: "start" });
+    expect(videoGroup[portrait]).toMatchObject({
+      flex: "none",
+      "--tile-max-height": "42dvh",
+    });
+    expect(videoGroup[tiny]).toMatchObject({ "--tile-max-height": "52dvh" });
   });
 
   it("keeps name labels inside narrow mixed-ratio tiles", () => {

@@ -201,4 +201,28 @@ describe("useCameraTileSizing", () => {
     expect(view.getByTestId("group").style.height).toBe("384px");
     expect(view.getByTestId("tile-0").style.width).toBe("216px");
   });
+
+  it("caps tiles at a dvh budget even when the stage box is taller", () => {
+    // The portrait-phone layout: the stage box measured before the budget
+    // collapses it is far taller than the budget, and the budget (not
+    // clientHeight) must win so the frame hugs the tile grid.
+    stageSize = { width: 360, height: 900 };
+    window.getComputedStyle.mockImplementation((element) => {
+      if (element.dataset.testid === "group") {
+        return {
+          columnGap: "6px",
+          rowGap: "6px",
+          getPropertyValue: (name) =>
+            name === "--tile-max-height" ? "50dvh" : "",
+        };
+      }
+      return { aspectRatio: "9 / 16" };
+    });
+
+    const view = render(<Stage count={1} />);
+
+    expect(view.getByTestId("tile-0").style.height).toBe("384px");
+    expect(view.getByTestId("tile-0").style.width).toBe("216px");
+    expect(view.getByTestId("group").style.height).toBe("384px");
+  });
 });

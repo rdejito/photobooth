@@ -34,9 +34,10 @@ export const boothWorkspaceStyles = {
   [TABLET]: { gap: 1.25 },
   "@media (min-width: 1600px)": { gap: 1.75 },
   [PHONE]: { gap: 0.75 },
-  // Portrait phones give all leftover height to the stage so the share panel
-  // and the dock sit at their natural height and stay on screen without a
-  // scroll.
+  // Portrait phones keep the stage in the leftover row cell, but the stage
+  // hugs its tile grid (align-self + dvh budget in cameraStage styles)
+  // instead of stretching over aspect-locked tiles. Share panel and dock
+  // sit at their natural height at the bottom, on screen without a scroll.
   [PHONE_PORTRAIT]: {
     gridTemplateRows: "minmax(0, 1fr) auto auto",
     gap: 0.75,

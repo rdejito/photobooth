@@ -37,5 +37,9 @@ export const photoAreaGuideStyles = {
     lineHeight: 1.3,
     textTransform: "uppercase",
     whiteSpace: "nowrap",
+    // Phones float the stage label pill over the first tile's top-left
+    // corner; the caption would sit right under it. The dashed frame alone
+    // carries the marker there.
+    [PHONE]: { display: "none" },
   },
 };

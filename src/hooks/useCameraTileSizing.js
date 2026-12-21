@@ -47,9 +47,10 @@ function setStyle(element, property, value) {
  * resize.
  *
  * The optional `--tile-max-height` custom property sizes the tiles width-first
- * inside a height budget and lets the grid row collapse to the content height.
- * No shipped layout sets it now that the portrait stage takes the leftover
- * height itself; the budget remains for layouts that need a hard cap.
+ * inside a height budget and lets the group collapse to the content height.
+ * The portrait phone layout sets it (see cameraStage styles) so the stage
+ * frame hugs the tile grid instead of stretching over dead bands; other
+ * layouts size against the live container height as before.
  */
 export function useCameraTileSizing(groupRef, participantCount) {
   useLayoutEffect(() => {
