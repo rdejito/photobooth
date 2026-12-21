@@ -22,27 +22,46 @@ export const homeShellStyles = {
   px: "clamp(22px, 7vw, 104px)",
   color: "#fffaf7",
   backgroundColor: "#1f2023",
+  // Safe-area insets (viewport-fit=cover): top/bottom take the inset, and
+  // each range's gutter is floored at its side inset via max() so content
+  // clears a landscape notch without losing the gutter where there is none.
   [PHONE]: {
     minHeight: "100svh",
     overflow: "visible",
     px: "clamp(16px, 5vw, 24px)",
+    paddingTop: "env(safe-area-inset-top, 0px)",
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
+    paddingRight: "max(clamp(16px, 5vw, 24px), env(safe-area-inset-right, 0px))",
+    paddingLeft: "max(clamp(16px, 5vw, 24px), env(safe-area-inset-left, 0px))",
   },
-  [HOME_TINY]: { px: 2 },
+  [HOME_TINY]: {
+    px: 2,
+    paddingRight: "max(16px, env(safe-area-inset-right, 0px))",
+    paddingLeft: "max(16px, env(safe-area-inset-left, 0px))",
+  },
   [HOME_TABLET]: {
     minHeight: "100svh",
     overflow: "visible",
     px: "clamp(28px, 6vw, 56px)",
+    paddingTop: "env(safe-area-inset-top, 0px)",
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
+    paddingRight: "max(clamp(28px, 6vw, 56px), env(safe-area-inset-right, 0px))",
+    paddingLeft: "max(clamp(28px, 6vw, 56px), env(safe-area-inset-left, 0px))",
   },
   [WIDE_SHORT]: { minHeight: "100vh" },
   // A landscape phone can be wider than 850px while only ~430px tall
   // (932×430): the wide-short rule above assumes a desktop window, so
   // without this the shell stays overflow:hidden around a two-column hero
   // taller than the viewport and the join card clips unreachable. Stack
-  // and scroll instead, like the ≤850px column ranges.
+  // and scroll instead, like the phone/tablet column ranges.
   [SHORT_LANDSCAPE]: {
     minHeight: "100svh",
     overflow: "visible",
     px: "clamp(20px, 6vw, 52px)",
+    paddingTop: "env(safe-area-inset-top, 0px)",
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
+    paddingRight: "max(clamp(20px, 6vw, 52px), env(safe-area-inset-right, 0px))",
+    paddingLeft: "max(clamp(20px, 6vw, 52px), env(safe-area-inset-left, 0px))",
   },
 };
 
