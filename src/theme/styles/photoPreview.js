@@ -1,10 +1,12 @@
-import { PHONE } from "../breakpoints.js";
+import { DESKTOP, PHONE } from "../breakpoints.js";
 
 /**
  * MUI styles for the photo preview dialog (PhotoPreview): the transparent
  * dialog chrome, the framed image, the optional event-name field and the
  * save/download/take-another action row. On a phone the dialog becomes a
- * full-width bottom sheet and the actions stack full-width at its end.
+ * full-width bottom sheet and the actions stack full-width at its end. On
+ * desktop widths the host view splits (picture left sticky, choices right);
+ * guests keep the centred stack at every size.
  */
 export const photoPreviewEditorStyles = {
   display: "grid",
@@ -12,6 +14,57 @@ export const photoPreviewEditorStyles = {
   justifyItems: "center",
   gap: 1.25,
   [PHONE]: { width: "100%", gap: 1.125 },
+  [DESKTOP]: {
+    "&[data-split='true']": {
+      gridTemplateColumns: "minmax(0, 1.05fr) minmax(360px, 0.95fr)",
+      justifyItems: "stretch",
+      alignItems: "start",
+      width: "100%",
+      gap: 3.5,
+      p: 3.5,
+      boxSizing: "border-box",
+      // Photo sits in a matte well pinned to the top of its column while
+      // the choices column scrolls beside it.
+      "& [data-photo]": {
+        gridColumn: 1,
+        gridRow: "1 / span 3",
+        position: "sticky",
+        top: "28px",
+        justifySelf: "stretch",
+        objectFit: "contain",
+        boxSizing: "border-box",
+        maxHeight: "calc(100dvh - 190px)",
+        p: "20px",
+        backgroundColor: "rgba(255,255,255,0.04)",
+        border: "1px solid rgba(255,255,255,0.09)",
+        borderRadius: "20px",
+      },
+      "& [data-controls]": { gridColumn: 2, minWidth: 0 },
+      "& [data-event='true']": { width: "100%" },
+      "& [data-caption='true']": {
+        gridColumn: 2,
+        justifySelf: "start",
+        textAlign: "left",
+      },
+      "& [data-actions='true']": { gridColumn: 2, justifySelf: "start", justifyContent: "flex-start" },
+    },
+  },
+};
+
+/**
+ * The host's choice stack (frame, layout, event name). Invisible (contents)
+ * in the stacked phone/guest layout so the grid gap above still spaces its
+ * children; a real left-aligned column in the desktop split.
+ */
+export const photoPreviewControlsStyles = {
+  display: "contents",
+  [DESKTOP]: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 2.5,
+    textAlign: "left",
+  },
 };
 
 export const photoPreviewImageStyles = {
@@ -65,6 +118,23 @@ export const photoPreviewDialogStyles = {
       borderRadius: "20px 20px 0 0",
       backgroundColor: "#201c2a",
       boxShadow: "0 -18px 50px rgba(0,0,0,0.4)",
+    },
+  },
+  // Wide host split (data-customize only set for the host): a solid editor
+  // panel like the phone sheet, widened, with the sticky picture pinned
+  // while the choices column scrolls. Guests keep the centred stack above.
+  [DESKTOP]: {
+    "&[data-customize='true'] .MuiDialog-paper": {
+      width: "min(1180px, calc(100% - 48px))",
+      maxWidth: 1180,
+      maxHeight: "calc(100% - 48px)",
+      m: "24px",
+      alignContent: "start",
+      justifyItems: "stretch",
+      border: "1px solid rgba(255,255,255,0.1)",
+      borderRadius: "24px",
+      backgroundColor: "#201c2a",
+      boxShadow: "0 30px 80px rgba(0,0,0,0.5)",
     },
   },
 };

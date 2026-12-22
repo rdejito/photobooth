@@ -14,6 +14,7 @@ import {
   photoPreviewActionsStyles,
   photoPreviewCaptionStyles,
   photoPreviewContentStyles,
+  photoPreviewControlsStyles,
   photoPreviewDialogStyles,
   photoPreviewEditorStyles,
   photoPreviewEventFieldStyles,
@@ -84,26 +85,32 @@ export default function PhotoPreview({
         open={visible}
         onClose={requestClose}
         aria-labelledby="photo-preview-title"
+        data-customize={canCustomize ? "true" : undefined}
         maxWidth={false}
         scroll="paper"
         sx={photoPreviewDialogStyles}
       >
         <DialogTitle id="photo-preview-title" sx={photoPreviewTitleStyles}>Latest group photo</DialogTitle>
         <DialogContent sx={photoPreviewContentStyles}>
-          <Box sx={photoPreviewEditorStyles}>
+          <Box
+            sx={photoPreviewEditorStyles}
+            data-split={canCustomize ? "true" : undefined}
+          >
             {imageData ? (
               <Box
                 component="img"
+                data-photo="true"
                 src={imageData}
                 alt="Your latest group photobooth picture"
                 sx={photoPreviewImageStyles}
               />
             ) : null}
             {canCustomize && (
-              <>
+              <Box data-controls="true" sx={photoPreviewControlsStyles}>
                 <FramePicker compact frame={frame} setFrame={setFrame} layout={layout} />
                 <LayoutPicker compact layout={layout} setLayout={setLayout} />
                 <TextField
+                  data-event="true"
                   type="text"
                   size="small"
                   label="Event name (optional)"
@@ -113,9 +120,10 @@ export default function PhotoPreview({
                   inputProps={{ maxLength: 40 }}
                   sx={photoPreviewEventFieldStyles}
                 />
-              </>
+              </Box>
             )}
             <Typography
+              data-caption="true"
               role={galleryStatus ? "status" : undefined}
               sx={photoPreviewCaptionStyles}
             >
@@ -126,7 +134,7 @@ export default function PhotoPreview({
                     ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
                     : "Saved to your snapshots")}
             </Typography>
-            <Box sx={photoPreviewActionsStyles}>
+            <Box data-actions="true" sx={photoPreviewActionsStyles}>
               {canCustomize && (
                 <ActionButton onClick={savePhoto} variant="primary">
                   Save and share photo

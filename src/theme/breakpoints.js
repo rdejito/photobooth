@@ -15,6 +15,8 @@
 export const PHONE = "@media (max-width: 640px)";
 export const NARROW = "@media (max-width: 380px)";
 export const TABLET = "@media (min-width: 641px) and (max-width: 1024px)";
+/** Desktop widths above the tablet range: side-by-side layouts live here. */
+export const DESKTOP = "@media (min-width: 1025px)";
 export const PHONE_PORTRAIT =
   "@media (max-width: 640px) and (orientation: portrait)";
 export const TINY_PORTRAIT =
