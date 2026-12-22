@@ -27,7 +27,7 @@ export const photoPreviewEditorStyles = {
       // the choices column scrolls beside it.
       "& [data-photo]": {
         gridColumn: 1,
-        gridRow: "1 / -1",
+        gridRow: "1 / span 3",
         position: "sticky",
         top: "28px",
         justifySelf: "stretch",

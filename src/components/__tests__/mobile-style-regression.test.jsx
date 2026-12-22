@@ -130,6 +130,7 @@ describe("mobile polish nits regression", () => {
     expect(split["& [data-photo]"]).toMatchObject({
       position: "sticky",
       gridColumn: 1,
+      gridRow: "1 / span 3",
       borderRadius: "20px",
     });
     expect(split["& [data-controls]"]).toMatchObject({ gridColumn: 2 });

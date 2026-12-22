@@ -74,6 +74,9 @@ describe("PhotoPreview dismissal and actions", () => {
     rerender(<PhotoPreview {...previewProps} />);
 
     expect(document.querySelector("[data-split='true']")).toBeNull();
+    expect(
+      document.querySelector(".MuiDialog-root[data-customize='true']"),
+    ).toBeNull();
   });
 
   it("lets a guest dismiss the preview without the host's discard confirm", () => {
