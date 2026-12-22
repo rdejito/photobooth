@@ -118,15 +118,26 @@ describe("mobile polish nits regression", () => {
       photoPreviewDialogStyles[desktop][
         "&[data-customize='true'] .MuiDialog-paper"
       ];
-    expect(paper).toMatchObject({ maxWidth: 1180, alignContent: "start" });
+    expect(paper).toMatchObject({
+      maxWidth: 1180,
+      alignContent: "start",
+      backgroundColor: "#201c2a",
+      borderRadius: "24px",
+    });
 
     const split = photoPreviewEditorStyles[desktop]["&[data-split='true']"];
-    expect(split.gridTemplateColumns).toContain("minmax(340px");
+    expect(split.gridTemplateColumns).toContain("minmax(360px");
     expect(split["& [data-photo]"]).toMatchObject({
       position: "sticky",
       gridColumn: 1,
+      borderRadius: "20px",
     });
-    expect(split["& > :not([data-photo])"]).toMatchObject({ gridColumn: 2 });
+    expect(split["& [data-controls]"]).toMatchObject({ gridColumn: 2 });
+    expect(split["& [data-event='true']"]).toMatchObject({ width: "100%" });
+    expect(split["& [data-actions='true']"]).toMatchObject({
+      gridColumn: 2,
+      justifyContent: "flex-start",
+    });
   });
 
   it("keeps preview actions in flow on phones instead of floating sticky", () => {

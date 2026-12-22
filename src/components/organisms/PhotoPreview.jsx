@@ -14,6 +14,7 @@ import {
   photoPreviewActionsStyles,
   photoPreviewCaptionStyles,
   photoPreviewContentStyles,
+  photoPreviewControlsStyles,
   photoPreviewDialogStyles,
   photoPreviewEditorStyles,
   photoPreviewEventFieldStyles,
@@ -105,10 +106,11 @@ export default function PhotoPreview({
               />
             ) : null}
             {canCustomize && (
-              <>
+              <Box data-controls="true" sx={photoPreviewControlsStyles}>
                 <FramePicker compact frame={frame} setFrame={setFrame} layout={layout} />
                 <LayoutPicker compact layout={layout} setLayout={setLayout} />
                 <TextField
+                  data-event="true"
                   type="text"
                   size="small"
                   label="Event name (optional)"
@@ -118,9 +120,10 @@ export default function PhotoPreview({
                   inputProps={{ maxLength: 40 }}
                   sx={photoPreviewEventFieldStyles}
                 />
-              </>
+              </Box>
             )}
             <Typography
+              data-caption="true"
               role={galleryStatus ? "status" : undefined}
               sx={photoPreviewCaptionStyles}
             >
@@ -131,7 +134,7 @@ export default function PhotoPreview({
                     ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
                     : "Saved to your snapshots")}
             </Typography>
-            <Box sx={photoPreviewActionsStyles}>
+            <Box data-actions="true" sx={photoPreviewActionsStyles}>
               {canCustomize && (
                 <ActionButton onClick={savePhoto} variant="primary">
                   Save and share photo
