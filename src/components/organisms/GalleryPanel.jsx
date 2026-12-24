@@ -72,8 +72,6 @@ export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onCl
             <GalleryCard
               key={photo.id}
               photo={photo}
-              onDownload={downloadPhoto}
-              onDelete={() => setPendingDelete(photo)}
               onView={setViewingPhoto}
             />
           ))}

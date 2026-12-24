@@ -37,10 +37,12 @@ describe("GalleryPanel", () => {
     );
 
     expect(screen.getByText("1 photo")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: `View photo from ${photo.takenAt}` }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: `Download photo from ${photo.takenAt}` }));
+    // The card itself has no download/remove buttons — those live in the viewer.
+    expect(screen.queryByRole("button", { name: `Download photo from ${photo.takenAt}` })).toBeNull();
+    expect(screen.queryByRole("button", { name: `Delete photo from ${photo.takenAt}` })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: `View photo from ${photo.takenAt}` }));
+    fireEvent.click(screen.getByRole("button", { name: `Save photo from ${photo.takenAt}` }));
     fireEvent.click(screen.getByRole("button", { name: `Delete photo from ${photo.takenAt}` }));
 
     // Deleting asks first; nothing is removed until the dialog confirms.
@@ -49,6 +51,7 @@ describe("GalleryPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
     expect(deletePhoto).not.toHaveBeenCalled();
 
+    fireEvent.click(await screen.findByRole("button", { name: `View photo from ${photo.takenAt}` }));
     fireEvent.click(await screen.findByRole("button", { name: `Delete photo from ${photo.takenAt}` }));
     fireEvent.click(screen.getByRole("button", { name: /^delete$/i }));
     expect(deletePhoto).toHaveBeenCalledWith(photo.id);

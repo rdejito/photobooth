@@ -12,7 +12,10 @@ import {
 } from "../../theme/styles/homeTemplate.js";
 import { joinActionsGridStyles } from "../../theme/styles/joinRoomPanel.js";
 import { boothShellStyles as boothAppShellStyles } from "../../theme/styles/boothShell.js";
-import { galleryImageStyles } from "../../theme/styles/galleryCard.js";
+import {
+  galleryCardStyles,
+  galleryImageStyles,
+} from "../../theme/styles/galleryCard.js";
 import { roomCodeCardStyles } from "../../theme/styles/boothIntro.js";
 import { framePickerStyles } from "../../theme/styles/framePicker.js";
 import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
@@ -73,14 +76,18 @@ describe("safe-area padding regression", () => {
 });
 
 describe("gallery thumbnail aspect regression", () => {
-  it("matches each layout's design canvas aspect instead of forcing 4:3", () => {
-    for (const [layout, { width, height }] of Object.entries(DESIGN_UNITS)) {
-      expect(galleryImageStyles(layout).aspectRatio).toBe(`${width} / ${height}`);
+  it("gives every card the same fixed stage, sized like the 2x2 canvas", () => {
+    const { width, height } = DESIGN_UNITS["grid-2x2"];
+    expect(galleryCardStyles.stage.aspectRatio).toBe(`${width} / ${height}`);
+    // The photo letterboxes inside the stage at its own aspect, uncropped,
+    // for every layout — including unknown/legacy ones.
+    for (const layout of [...Object.keys(DESIGN_UNITS), "unknown-layout", undefined]) {
+      expect(galleryImageStyles(layout)).toMatchObject({
+        maxWidth: "100%",
+        maxHeight: "100%",
+        objectFit: "contain",
+      });
     }
-    expect(galleryImageStyles("unknown-layout").aspectRatio).toBe("4 / 3");
-    expect(galleryImageStyles().aspectRatio).toBe(
-      galleryImageStyles("single-horizontal").aspectRatio,
-    );
   });
 });
 
