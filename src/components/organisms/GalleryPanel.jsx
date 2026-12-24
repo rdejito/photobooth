@@ -4,6 +4,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import GalleryCard from "../molecules/GalleryCard.jsx";
+import SnapshotViewer from "../molecules/SnapshotViewer.jsx";
 import ConfirmDialog from "../molecules/ConfirmDialog.jsx";
 import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
 
@@ -19,6 +20,7 @@ import { galleryPanelStyles } from "../../theme/styles/galleryPanel.js";
  */
 export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onClose }) {
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [viewingPhoto, setViewingPhoto] = useState(null);
 
   return (
     <>
@@ -72,6 +74,7 @@ export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onCl
               photo={photo}
               onDownload={downloadPhoto}
               onDelete={() => setPendingDelete(photo)}
+              onView={setViewingPhoto}
             />
           ))}
         </Box>
@@ -84,9 +87,21 @@ export default function GalleryPanel({ gallery, downloadPhoto, deletePhoto, onCl
       confirmLabel="Delete"
       onConfirm={() => {
         deletePhoto(pendingDelete.id);
+        if (viewingPhoto?.id === pendingDelete.id) {
+          setViewingPhoto(null);
+        }
         setPendingDelete(null);
       }}
       onCancel={() => setPendingDelete(null)}
+    />
+    <SnapshotViewer
+      photo={viewingPhoto}
+      onClose={() => setViewingPhoto(null)}
+      onDownload={downloadPhoto}
+      onDelete={(photo) => {
+        setViewingPhoto(null);
+        setPendingDelete(photo);
+      }}
     />
     </>
   );

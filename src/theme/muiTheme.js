@@ -58,6 +58,24 @@ const muiTheme = createTheme({
         },
         "button, input, textarea, select": { font: "inherit" },
         "#root": { minHeight: "100vh" },
+        // Our own thin scrollbar everywhere, replacing the browser's chunky
+        // default: Firefox via scrollbar-width/color, WebKit/Chromium via
+        // the ::-webkit-scrollbar pseudos. The thumb stays functional (it
+        // is restyled, not removed) in the palette's peach accent.
+        "*": {
+          scrollbarWidth: "thin",
+          scrollbarColor: "rgba(233,167,127,0.45) transparent",
+        },
+        "*::-webkit-scrollbar": { width: 8, height: 8 },
+        "*::-webkit-scrollbar-track": { backgroundColor: "transparent" },
+        "*::-webkit-scrollbar-thumb": {
+          backgroundColor: "rgba(233,167,127,0.45)",
+          borderRadius: "99px",
+        },
+        "*::-webkit-scrollbar-thumb:hover": {
+          backgroundColor: "rgba(233,167,127,0.72)",
+        },
+        "*::-webkit-scrollbar-corner": { backgroundColor: "transparent" },
       },
     },
   },

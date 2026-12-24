@@ -26,6 +26,21 @@ describe("MUI theme", () => {
     expect(baseline["#root"]).toMatchObject({ minHeight: "100vh" });
   });
 
+  it("styles scrollbars globally instead of the browser default", () => {
+    const baseline = muiTheme.components.MuiCssBaseline.styleOverrides;
+
+    expect(baseline["*"]).toMatchObject({ scrollbarWidth: "thin" });
+    expect(baseline["*::-webkit-scrollbar"]).toMatchObject({ width: 8, height: 8 });
+    expect(baseline["*::-webkit-scrollbar-track"].backgroundColor).toBe("transparent");
+    expect(baseline["*::-webkit-scrollbar-thumb"]).toMatchObject({
+      backgroundColor: "rgba(233,167,127,0.45)",
+      borderRadius: "99px",
+    });
+    expect(baseline["*::-webkit-scrollbar-thumb:hover"].backgroundColor).toBe(
+      "rgba(233,167,127,0.72)",
+    );
+  });
+
   it("never sets overflow on the root elements", () => {
     // Root overflow propagates to the viewport and freezes document scrolling
     // on mobile browsers; containment has to stay on the booth shell.

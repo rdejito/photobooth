@@ -19,6 +19,7 @@ import {
   photoPreviewEditorStyles,
   photoPreviewEventFieldStyles,
   photoPreviewImageStyles,
+  photoPreviewStageStyles,
   photoPreviewTitleStyles,
 } from "../../theme/styles/photoPreview.js";
 
@@ -78,6 +79,43 @@ export default function PhotoPreview({
     hidePreview();
   };
 
+  // Caption and actions live inside the controls column for the host so
+  // they flow directly under the event field in the split view; as separate
+  // grid rows the tall photo's span pushes them far down the column.
+  const caption = (
+    <Typography
+      data-caption="true"
+      role={galleryStatus ? "status" : undefined}
+      sx={photoPreviewCaptionStyles}
+    >
+      {galleryStatus ||
+        (canCustomize
+          ? "Choose the frame and layout, then save your finished photo to the snapshots."
+          : photoPending
+            ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
+            : "Saved to your snapshots")}
+    </Typography>
+  );
+  const actions = (
+    <Box data-actions="true" sx={photoPreviewActionsStyles}>
+      {canCustomize && (
+        <ActionButton onClick={savePhoto} variant="primary">
+          Save and share photo
+        </ActionButton>
+      )}
+      {!photoPending && (
+        <ActionButton onClick={download} variant={canCustomize ? "secondary" : "primary"}>
+          Download photo
+        </ActionButton>
+      )}
+      {!photoPending && (
+        <ActionButton onClick={() => requestClose()} variant="secondary">
+          Take another
+        </ActionButton>
+      )}
+    </Box>
+  );
+
   return (
     <>
       <canvas ref={canvasRef} hidden />
@@ -97,13 +135,14 @@ export default function PhotoPreview({
             data-split={canCustomize ? "true" : undefined}
           >
             {imageData ? (
-              <Box
-                component="img"
-                data-photo="true"
-                src={imageData}
-                alt="Your latest group photobooth picture"
-                sx={photoPreviewImageStyles}
-              />
+              <Box data-photo="true" sx={photoPreviewStageStyles}>
+                <Box
+                  component="img"
+                  src={imageData}
+                  alt="Your latest group photobooth picture"
+                  sx={photoPreviewImageStyles}
+                />
+              </Box>
             ) : null}
             {canCustomize && (
               <Box data-controls="true" sx={photoPreviewControlsStyles}>
@@ -120,37 +159,16 @@ export default function PhotoPreview({
                   inputProps={{ maxLength: 40 }}
                   sx={photoPreviewEventFieldStyles}
                 />
+                {caption}
+                {actions}
               </Box>
             )}
-            <Typography
-              data-caption="true"
-              role={galleryStatus ? "status" : undefined}
-              sx={photoPreviewCaptionStyles}
-            >
-              {galleryStatus ||
-                (canCustomize
-                  ? "Choose the frame and layout, then save your finished photo to the snapshots."
-                  : photoPending
-                    ? "The host is taking four shots, then choosing the frame and layout. The finished photo will appear in your snapshots."
-                    : "Saved to your snapshots")}
-            </Typography>
-            <Box data-actions="true" sx={photoPreviewActionsStyles}>
-              {canCustomize && (
-                <ActionButton onClick={savePhoto} variant="primary">
-                  Save and share photo
-                </ActionButton>
-              )}
-              {!photoPending && (
-                <ActionButton onClick={download} variant={canCustomize ? "secondary" : "primary"}>
-                  Download photo
-                </ActionButton>
-              )}
-              {!photoPending && (
-                <ActionButton onClick={() => requestClose()} variant="secondary">
-                  Take another
-                </ActionButton>
-              )}
-            </Box>
+            {!canCustomize && (
+              <>
+                {caption}
+                {actions}
+              </>
+            )}
           </Box>
         </DialogContent>
       </Dialog>

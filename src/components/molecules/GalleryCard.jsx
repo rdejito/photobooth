@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { getFrameLabel, getLayoutLabel } from "../../lib/utils.js";
 import { galleryButtonStyles } from "../../theme/styles/galleryPanel.js";
@@ -16,16 +17,36 @@ import {
  * @param {object} props.photo - A gallery entry (`dataUrl`, `takenAt`, ...).
  * @param {(photo: object) => void} props.onDownload - Download handler.
  * @param {(id: string) => void} props.onDelete - Delete handler.
+ * @param {(photo: object) => void} [props.onView] - Opens the full-size viewer.
  */
-export default function GalleryCard({ photo, onDownload, onDelete }) {
+export default function GalleryCard({ photo, onDownload, onDelete, onView }) {
   return (
     <Box component="article" sx={galleryCardStyles.card}>
-      <Box
-        component="img"
-        src={photo.dataUrl}
-        alt={`Snapshot from ${photo.takenAt}`}
-        sx={galleryImageStyles(photo.layout)}
-      />
+      <ButtonBase
+        type="button"
+        onClick={() => onView?.(photo)}
+        aria-label={`View photo from ${photo.takenAt}`}
+        sx={{
+          display: "block",
+          width: "100%",
+          borderRadius: "7px",
+          cursor: "zoom-in",
+          "& img": { transition: "transform 160ms ease, filter 160ms ease" },
+          "&:hover img": { transform: "scale(1.02)", filter: "brightness(1.06)" },
+          "&:focus-visible": { outline: "2px solid #f4c66d", outlineOffset: 2 },
+          "@media (prefers-reduced-motion: reduce)": {
+            "& img": { transition: "none" },
+            "&:hover img": { transform: "none" },
+          },
+        }}
+      >
+        <Box
+          component="img"
+          src={photo.dataUrl}
+          alt=""
+          sx={galleryImageStyles(photo.layout)}
+        />
+      </ButtonBase>
       <Box sx={galleryCardStyles.meta}>
         <Typography component="strong" sx={galleryCardStyles.frameLabel}>
           {getFrameLabel(photo.frame)}

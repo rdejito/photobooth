@@ -34,42 +34,40 @@ export const layoutPickerStyles = {
 };
 
 export function layoutSampleBoxStyles(compact) {
-  return { height: compact ? 42 : 52 };
+  return { height: compact ? 64 : 52 };
 }
 
-/** Base outlines for each layout's miniature sample. */
-export const sampleStyles = {
-  "single-horizontal": { width: "92%", height: 26, borderRadius: 8 },
-  "single-vertical": { width: 18, height: 40, borderRadius: 8 },
-  "grid-2x2": {
-    width: "92%",
-    height: 38,
-    display: "grid",
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-    gap: 2,
-    padding: 0,
-  },
-};
-
-/** One gradient tile inside the sample (the 2x2 grid draws four). */
-export const layoutSampleTileStyles = {
-  minWidth: 0,
-  background: "linear-gradient(145deg, rgba(233,167,127,0.8), rgba(230,216,202,0.72))",
-  borderRadius: "4px",
-  opacity: 0.9,
-};
-
-/** Horizontal / vertical samples use a directional gradient. */
-export function layoutSampleFillStyles(key, selected) {
+/**
+ * The miniature stage for a layout sample: a box at the layout's real canvas
+ * aspect (DESIGN_UNITS), sized to fill the preview window along its long
+ * axis. The wide horizontal strip is width-driven; the tall vertical and
+ * near-square grid are height-driven.
+ */
+export function layoutSampleStageStyles(layoutKey, units, selected) {
   return {
-    background: key === "single-vertical"
-      ? "linear-gradient(180deg, rgba(233,167,127,0.9), rgba(196,150,228,0.72))"
-      : "linear-gradient(90deg, rgba(233,167,127,0.95), rgba(196,150,228,0.72))",
-    borderRadius: 8,
-    boxShadow: selected ? "0 0 0 1px rgba(233,167,127,0.45)" : "none",
+    position: "relative",
+    aspectRatio: `${units.width} / ${units.height}`,
+    ...(layoutKey === "single-horizontal"
+      ? { width: "92%" }
+      : { height: "92%" }),
+    borderRadius: "6px",
+    backgroundColor: "rgba(255,250,247,0.09)",
+    boxShadow: selected
+      ? "0 0 0 1px rgba(233,167,127,0.45)"
+      : "0 0 0 1px rgba(255,255,255,0.14)",
   };
 }
 
-export function layoutGridSampleStyles(selected) {
-  return selected ? { boxShadow: "0 0 0 1px rgba(233,167,127,0.45)" } : {};
+/** One photo slot inside the sample, positioned from its design-unit rect
+ * as percentages of the canvas so the miniature keeps the real geometry. */
+export function layoutSampleSlotStyles(rect, units) {
+  return {
+    position: "absolute",
+    left: `${(rect.x / units.width) * 100}%`,
+    top: `${(rect.y / units.height) * 100}%`,
+    width: `${(rect.width / units.width) * 100}%`,
+    height: `${(rect.height / units.height) * 100}%`,
+    background: "linear-gradient(145deg, rgba(233,167,127,0.85), rgba(196,150,228,0.72))",
+    borderRadius: "3px",
+  };
 }

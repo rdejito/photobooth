@@ -23,30 +23,31 @@ export const photoPreviewEditorStyles = {
       gap: 3.5,
       p: 3.5,
       boxSizing: "border-box",
-      // Photo sits in a matte well pinned to the top of its column while
-      // the choices column scrolls beside it.
+      // Fixed-size matte stage pinned to the top of its column while the
+      // choices column scrolls beside it: the same viewport-height box for
+      // every layout, with the picture centred inside it, so switching
+      // frames/layouts never resizes the preview area.
       "& [data-photo]": {
         gridColumn: 1,
-        gridRow: "1 / span 3",
+        gridRow: 1,
         position: "sticky",
         top: "28px",
+        alignSelf: "start",
         justifySelf: "stretch",
-        objectFit: "contain",
         boxSizing: "border-box",
-        maxHeight: "calc(100dvh - 190px)",
+        height: "calc(100dvh - 190px)",
         p: "20px",
         backgroundColor: "rgba(255,255,255,0.04)",
         border: "1px solid rgba(255,255,255,0.09)",
         borderRadius: "20px",
       },
-      "& [data-controls]": { gridColumn: 2, minWidth: 0 },
-      "& [data-event='true']": { width: "100%" },
-      "& [data-caption='true']": {
+      "& [data-controls]": {
         gridColumn: 2,
-        justifySelf: "start",
-        textAlign: "left",
+        gridRow: 1,
+        minWidth: 0,
+        alignSelf: "stretch",
       },
-      "& [data-actions='true']": { gridColumn: 2, justifySelf: "start", justifyContent: "flex-start" },
+      "& [data-event='true']": { width: "100%" },
     },
   },
 };
@@ -64,13 +65,39 @@ export const photoPreviewControlsStyles = {
     alignItems: "stretch",
     gap: 2.5,
     textAlign: "left",
+    "& [data-caption='true']": { textAlign: "left" },
+    // Pinned to the column's bottom edge (the column stretches to the row
+    // height beside the photo), so the actions sit at the same place for
+    // every frame/layout instead of drifting with the photo's height.
+    "& [data-actions='true']": { justifyContent: "flex-start", mt: "auto" },
   },
+};
+
+/**
+ * Fixed-size stage the finished photo sits in (stacked layout): the box
+ * never changes size when the layout/frame changes — the picture is
+ * centred inside it at whatever aspect the layout produces.
+ */
+export const photoPreviewStageStyles = {
+  // Flex (not grid placeItems): the image's percentage max-height must
+  // resolve against this box's definite height — against an auto-sized
+  // grid row it resolves to nothing and tall vertical frames overflow.
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: 0,
+  width: "100%",
+  height: "min(36dvh, 390px)",
+  [PHONE]: { height: "32dvh" },
 };
 
 export const photoPreviewImageStyles = {
   display: "block",
+  boxSizing: "border-box",
+  minWidth: 0,
+  minHeight: 0,
   maxWidth: "100%",
-  maxHeight: "min(36dvh, 390px)",
+  maxHeight: "100%",
   width: "auto",
   height: "auto",
   mx: "auto",
@@ -78,7 +105,6 @@ export const photoPreviewImageStyles = {
   borderRadius: "13px",
   boxShadow: "0 22px 60px rgba(0,0,0,0.35)",
   [PHONE]: {
-    maxHeight: "32dvh",
     borderWidth: 4,
     borderRadius: "10px",
   },

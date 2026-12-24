@@ -2,18 +2,20 @@ import Box from "@mui/material/Box";
 import PickerOptionButton from "../molecules/PickerOptionButton.jsx";
 import { LAYOUTS } from "../../lib/constants.js";
 import {
-  layoutGridSampleStyles,
   layoutPickerStyles,
   layoutSampleBoxStyles,
-  layoutSampleFillStyles,
-  layoutSampleTileStyles,
-  sampleStyles,
+  layoutSampleSlotStyles,
+  layoutSampleStageStyles,
 } from "../../theme/styles/layoutPicker.js";
+import {
+  DESIGN_UNITS,
+  getSlotRects,
+} from "../../rendering/frames/units/designUnits.js";
 
 /**
- * LayoutOption — a single layout tile whose preview is a miniature outline of
- * the arrangement: one wide bar, one tall bar, or four 2x2 tiles. The grid
- * sample draws four gradient tiles; the single samples are gradient bars.
+ * LayoutOption — a single layout tile whose preview is a miniature of the
+ * real arrangement: the layout's four photo slots drawn at their design-unit
+ * positions inside a stage at the canvas's true aspect (row, column, 2×2).
  *
  * @param {object} props
  * @param {string} props.layoutKey - Layout id this tile selects.
@@ -23,6 +25,7 @@ import {
  * @param {boolean} props.compact - Compact (preview-dock) presentation.
  */
 function LayoutOption({ layoutKey, label, selected, onSelect, compact }) {
+  const units = DESIGN_UNITS[layoutKey];
   return (
     <PickerOptionButton
       selected={selected}
@@ -32,15 +35,11 @@ function LayoutOption({ layoutKey, label, selected, onSelect, compact }) {
       compact={compact}
       previewSx={{ ...layoutSampleBoxStyles(compact), ...layoutPickerStyles.previewBox }}
     >
-      {layoutKey === "grid-2x2" ? (
-        <Box sx={{ ...sampleStyles[layoutKey], ...layoutGridSampleStyles(selected) }}>
-          {[0, 1, 2, 3].map((slot) => (
-            <Box key={slot} sx={layoutSampleTileStyles} />
-          ))}
-        </Box>
-      ) : (
-        <Box sx={{ ...sampleStyles[layoutKey], ...layoutSampleFillStyles(layoutKey, selected) }} />
-      )}
+      <Box sx={layoutSampleStageStyles(layoutKey, units, selected)}>
+        {getSlotRects(layoutKey).map((rect, slot) => (
+          <Box key={slot} sx={layoutSampleSlotStyles(rect, units)} />
+        ))}
+      </Box>
     </PickerOptionButton>
   );
 }

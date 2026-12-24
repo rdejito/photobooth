@@ -20,6 +20,8 @@ import {
   photoPreviewActionsStyles,
   photoPreviewDialogStyles,
   photoPreviewEditorStyles,
+  photoPreviewControlsStyles,
+  photoPreviewStageStyles,
 } from "../../theme/styles/photoPreview.js";
 import { DESIGN_UNITS } from "../../rendering/frames/units/designUnits.js";
 
@@ -127,17 +129,29 @@ describe("mobile polish nits regression", () => {
 
     const split = photoPreviewEditorStyles[desktop]["&[data-split='true']"];
     expect(split.gridTemplateColumns).toContain("minmax(360px");
+    // Fixed stage for every layout: same height, picture centred inside.
     expect(split["& [data-photo]"]).toMatchObject({
       position: "sticky",
       gridColumn: 1,
-      gridRow: "1 / span 3",
+      gridRow: 1,
+      alignSelf: "start",
+      height: "calc(100dvh - 190px)",
       borderRadius: "20px",
     });
-    expect(split["& [data-controls]"]).toMatchObject({ gridColumn: 2 });
+    expect(photoPreviewStageStyles).toMatchObject({
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      height: "min(36dvh, 390px)",
+    });
+    expect(split["& [data-controls]"]).toMatchObject({ gridColumn: 2, gridRow: 1 });
     expect(split["& [data-event='true']"]).toMatchObject({ width: "100%" });
-    expect(split["& [data-actions='true']"]).toMatchObject({
-      gridColumn: 2,
+    // Caption/actions flow inside the controls column (not separate grid
+    // rows), so the tall photo's span cannot push them down the column.
+    expect(split["& [data-controls]"]).toMatchObject({ alignSelf: "stretch" });
+    expect(photoPreviewControlsStyles[desktop]["& [data-actions='true']"]).toMatchObject({
       justifyContent: "flex-start",
+      mt: "auto",
     });
   });
 
