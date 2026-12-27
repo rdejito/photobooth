@@ -45,19 +45,25 @@ describe("booth readiness states", () => {
     expect(screen.getByRole("button", { name: /connecting cameras/i })).toBeDisabled();
   });
 
-  it("keeps the camera toggle label fixed, with state in aria-pressed", () => {
+  it("labels the camera toggle by the action it performs, with state in aria-pressed", () => {
     const { rerender } = renderControls();
 
-    expect(screen.getByRole("button", { name: /^camera$/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /turn camera off/i })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
     rerender(<PhotoControls {...controlProps} cameraEnabled={false} />);
-    expect(screen.getByRole("button", { name: /^camera$/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /turn camera on/i })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
+  });
+
+  it("locks the camera toggle while a burst is capturing", () => {
+    renderControls({ capturing: true });
+
+    expect(screen.getByRole("button", { name: /turn camera off/i })).toBeDisabled();
   });
 });
 

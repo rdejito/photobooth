@@ -25,7 +25,7 @@ export const cameraStageStyles = {
     display: "flex",
     minHeight: 0,
     flexDirection: "column",
-    p: 1.625,
+    p: 1.25,
     border: "1px solid rgba(255,255,255,0.13)",
     borderRadius: "20px",
     background: "linear-gradient(145deg, rgba(47,39,54,0.9), rgba(30,27,40,0.94))",
@@ -42,31 +42,29 @@ export const cameraStageStyles = {
     [TINY_PORTRAIT]: { p: 1 },
   },
   stageLabel: {
+    // Floated over the first tile at every size instead of spending a stage
+    // row: an in-flow label row takes height only at the top, so the tile
+    // grid centred in the remaining space sat visibly high with a larger
+    // gap above the video than below it. Floating it lets the grid fill
+    // the stage and centre with equal gaps on both sides.
+    position: "absolute",
+    zIndex: 2,
+    top: 8,
+    left: 8,
     display: "flex",
     alignItems: "center",
     gap: 1,
-    mb: 1.125,
-    ml: 0.25,
+    px: 0.875,
+    py: "3px",
+    border: "1px solid rgba(255,255,255,0.14)",
+    borderRadius: "99px",
+    backgroundColor: "rgba(22,19,30,0.72)",
     color: "rgba(255,250,247,0.55)",
     fontSize: 10,
     fontWeight: 700,
     letterSpacing: 1.4,
-    // Float the label over the first tile instead of spending a stage row.
-    [COMPACT]: {
-      position: "absolute",
-      zIndex: 2,
-      top: 8,
-      left: 8,
-      mb: 0,
-      ml: 0,
-      px: 0.875,
-      py: "3px",
-      border: "1px solid rgba(255,255,255,0.14)",
-      borderRadius: "99px",
-      backgroundColor: "rgba(22,19,30,0.72)",
-      fontSize: 10,
-      backdropFilter: "blur(8px)",
-    },
+    backdropFilter: "blur(8px)",
+    [COMPACT]: { top: 8, left: 8, fontSize: 10 },
   },
   // The stage dot itself is a StatusDot atom rendered by CameraStage.
   //

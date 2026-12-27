@@ -154,6 +154,7 @@ export default function BoothTemplate({
             isHost={isHost}
             cameraEnabled={cameraEnabled}
             toggleCamera={toggleCamera}
+            capturing={countdown !== null || shotNumber > 0 || photoPending}
             canCapture={canCapture}
             participantCount={participants.length}
             takePhoto={takePhoto}
