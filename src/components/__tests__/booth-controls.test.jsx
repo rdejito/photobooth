@@ -57,6 +57,7 @@ function GalleryHarness() {
 }
 
 describe("MUI booth controls", () => {
+
   it("renders room controls and the frame picker with MUI typography", () => {
     renderPanel();
 
@@ -64,7 +65,7 @@ describe("MUI booth controls", () => {
       "MuiTypography-root",
     );
     expect(screen.getByRole("button", { name: /take photo/i })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /^camera$/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /turn camera off/i })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -78,7 +79,7 @@ describe("MUI booth controls", () => {
       screen.getByRole("button", { name: /take photo/i }).querySelector("svg"),
     ).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: /^camera$/i }).querySelector("svg"),
+      screen.getByRole("button", { name: /turn camera off/i }).querySelector("svg"),
     ).toBeNull();
   });
 

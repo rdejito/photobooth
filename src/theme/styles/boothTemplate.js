@@ -30,8 +30,10 @@ export const boothWorkspaceStyles = {
   minHeight: 0,
   gridTemplateColumns: "minmax(0, 1fr)",
   gridTemplateRows: "auto minmax(0, 1fr) auto",
-  gap: 1.5,
-  [TABLET]: { gap: 1.25 },
+  // Tight row gap: the stage previously sat a full gap below the intro row,
+  // leaving a dead band under the headline/code row.
+  gap: 0.5,
+  [TABLET]: { gap: 0.5 },
   "@media (min-width: 1600px)": { gap: 1.75 },
   [PHONE]: { gap: 0.75 },
   // Portrait phones keep the stage in the leftover row cell, but the stage

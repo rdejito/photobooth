@@ -1,9 +1,11 @@
 import {
+  ABOVE_PHONE,
   PHONE,
   PHONE_PORTRAIT,
   SHORT_LANDSCAPE,
   TINY_PORTRAIT,
 } from "../breakpoints.js";
+
 
 /**
  * MUI styles for the booth intro band (BoothIntro) and the room-code card
@@ -18,12 +20,14 @@ export const boothIntroStyles = {
   intro: {
     order: 1,
     display: "flex",
-    minHeight: 104,
+    // Compact band: the camera stage (the workspace's leftover row) gets
+    // the height this used to take on desktop widths.
+    minHeight: 0,
     alignItems: "center",
     justifyContent: "space-between",
     gap: 3,
-    py: 1.5,
-    "@media (max-height: 720px) and (min-width: 641px)": { minHeight: 84, py: 0.875 },
+    py: 0.25,
+    "@media (max-height: 720px) and (min-width: 641px)": { py: 0.5 },
     [PHONE]: {
       minHeight: 0,
       gap: 1,
@@ -59,12 +63,25 @@ export const boothIntroStyles = {
       "& > div:first-of-type": { display: "none" },
     },
   },
+  // Headline column: on desktop it stretches to the row height (driven by
+  // the taller code strip) with the title centred inside, so headline and
+  // strip share the row's centre instead of hugging the top border.
+  introText: {
+    [ABOVE_PHONE]: {
+      display: "flex",
+      alignItems: "center",
+      alignSelf: "stretch",
+    },
+  },
   kicker: {
-    mb: 1,
+    mb: 0.5,
     color: "#e9b69a",
     fontSize: 11,
     fontWeight: 700,
     letterSpacing: 1.8,
+    // Desktop/tablet: the band is a single slim row (headline + code strip);
+    // the kicker/description copy lives on in the stage's waiting banner.
+    "@media (min-width: 641px)": { display: "none" },
     [PHONE]: { mb: 0.5, fontSize: 11 },
     [SHORT_LANDSCAPE]: { display: "none" },
   },
@@ -72,22 +89,25 @@ export const boothIntroStyles = {
     m: 0,
     color: "#fffaf7",
     fontFamily: 'Georgia, "Times New Roman", serif',
-    fontSize: "clamp(32px, 4vw, 45px)",
+    fontSize: "clamp(22px, 2.4vw, 28px)",
     fontWeight: 400,
+    lineHeight: 1.15,
     letterSpacing: "-1px",
     "@media (max-height: 720px) and (min-width: 641px)": {
-      fontSize: "clamp(28px, 3.4vw, 38px)",
+      fontSize: "clamp(22px, 2.6vw, 28px)",
     },
     [PHONE]: { fontSize: "clamp(21px, 6vw, 30px)", letterSpacing: "-0.6px" },
     [PHONE_PORTRAIT]: { fontSize: 24 },
     [SHORT_LANDSCAPE]: { display: "none" },
   },
   description: {
-    mt: 1,
+    mt: 0.5,
     mb: 0,
     color: "rgba(255,250,247,0.6)",
-    fontSize: 12,
-    lineHeight: 1.6,
+    fontSize: 11,
+    lineHeight: 1.45,
+    maxWidth: "58ch",
+    "@media (min-width: 641px)": { display: "none" },
     "@media (max-height: 720px) and (min-width: 641px)": { mt: 0.5, fontSize: 11 },
     [PHONE]: { display: "none" },
     [PHONE_PORTRAIT]: {
@@ -106,8 +126,8 @@ export const roomCodeCardStyles = {
   minWidth: 184,
   flexDirection: "column",
   gap: 0.375,
-  px: 1.625,
-  py: 1.125,
+  px: 1.375,
+  py: 0.875,
   border: "1px solid rgba(255,255,255,0.11)",
   borderRadius: "13px",
   backgroundColor: "rgba(255,255,255,0.045)",
@@ -132,6 +152,19 @@ export const roomCodeCardStyles = {
     color: "#f0c4a8",
     fontSize: 11,
     "&:disabled": { cursor: "default", opacity: 0.5 },
+  },
+  // Desktop/tablet: one slim horizontal strip (label · code · copy) instead
+  // of a four-line card, so the card no longer drives the intro band's
+  // height and the camera stage keeps the space.
+  "@media (min-width: 641px)": {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "center",
+    gap: 1,
+    px: 1.25,
+    py: 0.625,
+    "& > small": { display: "none" },
+    "& .MuiButton-root": { mt: 0, alignSelf: "center" },
   },
   [PHONE]: {
     width: 124,

@@ -11,7 +11,7 @@ import {
 export const boothHeaderStyles = {
   header: {
     display: "flex",
-    minHeight: 54,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "space-between",
     borderBottom: "1px solid rgba(255,255,255,0.09)",

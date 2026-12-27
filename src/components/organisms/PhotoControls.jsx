@@ -29,6 +29,8 @@ function captureLabel(isHost, canCapture, participantCount) {
  * @param {boolean} props.isHost - Whether this device hosts the room.
  * @param {boolean} props.cameraEnabled - Whether this device's camera is on.
  * @param {() => void} props.toggleCamera - Flips the local camera.
+ * @param {boolean} [props.capturing=false] - Mid-burst: the camera toggle is
+ *   locked so flipping it cannot ruin the four-shot sequence.
  * @param {boolean} props.canCapture - True when every participant is ready.
  * @param {number} props.participantCount - People currently in the room.
  * @param {() => void} props.takePhoto - Starts the four-shot capture.
@@ -40,6 +42,7 @@ export default function PhotoControls({
   isHost,
   cameraEnabled,
   toggleCamera,
+  capturing = false,
   canCapture,
   participantCount,
   takePhoto,
@@ -61,11 +64,12 @@ export default function PhotoControls({
         </ActionButton>
         <ActionButton
           onClick={toggleCamera}
+          disabled={capturing}
           variant="secondary"
           ariaPressed={cameraEnabled}
           sx={photoControlSlotStyles.camera}
         >
-          Camera
+          {cameraEnabled ? "Turn camera off" : "Turn camera on"}
         </ActionButton>
         <ActionButton
           onClick={toggleGallery}
