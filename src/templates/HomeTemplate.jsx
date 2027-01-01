@@ -45,7 +45,7 @@ export default function HomeTemplate(props) {
         <Box component="span" sx={homeFooterAccentStyles}>
           ·
         </Box>
-        <span>© 2026 Little Moments. All rights reserved.</span>
+        <span>© 2027 Little Moments. All rights reserved.</span>
       </Box>
     </Box>
   );
